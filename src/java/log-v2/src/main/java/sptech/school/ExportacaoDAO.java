@@ -23,13 +23,16 @@ public class ExportacaoDAO {
         this.veiculos = veiculos;
     }
 
-    public String inserirDados(){
+    public String inserirDados(Integer idEmp){
+        Service service = new Service(idEmp);
+
         List<Exception> erros = new ArrayList<>();
         Long inicioDados = System.nanoTime();
         Conexao conexao = new Conexao();
         JdbcTemplate template = new JdbcTemplate(conexao.getConexao());
         System.out.println(this.veiculos);
         try {
+            System.out.println("Inserindo veículos");
             String sql = """
                     INSERT INTO veiculo (placa, marca, tipoVeiculo, bau, empresaId)
                       SELECT ?, ?, ?, ?, ?
@@ -47,15 +50,26 @@ public class ExportacaoDAO {
                     });
         } catch (Exception e) {
             System.out.println("Erro ao inserir veículos: " + e);
-            erros.add(e);
-
+            Long fim = System.nanoTime();
+            Log logErro = new Log(
+                    LocalDateTime.now(),
+                    "Erro ao ler e inserir veículos",
+                    null,
+                    "Inserção",
+                    (fim-inicioDados)/ 1_000_000,
+                    "ERRO"
+            );
+            service.falha(logErro);
+            return null;
         }
 
 
         try {
+            System.out.println("Inserindo destinatários");
+
             String sql = """
-            INSERT INTO destinatario (idDestinatario, cidade, uf)
-                SELECT ?, ?, ?
+            INSERT INTO destinatario (idDestinatario, cidade, uf,empresaId)
+                SELECT ?, ?, ?, ?
                 WHERE NOT EXISTS (
                 SELECT 1 FROM destinatario WHERE idDestinatario = ?
             );
@@ -65,21 +79,35 @@ public class ExportacaoDAO {
                         ps.setInt(1, c.getId());
                         ps.setString(2, c.getCidade());
                         ps.setString(3, c.getUf());
-                        ps.setInt(4, c.getId());
+                        ps.setInt(4, c.getIdEmpresa());
+                        ps.setInt(5, c.getId());
 
                     });
         } catch (Exception e) {
             System.out.println("Erro ao inserir clientes: " + e);
-            erros.add(e);
+            Long fim = System.nanoTime();
+            Log logErro = new Log(
+                    LocalDateTime.now(),
+                    "Erro ao ler e inserir Clientes",
+                    null,
+                    "Inserção",
+                    (fim-inicioDados)/ 1_000_000,
+                    "ERRO"
+            );
+            service.falha(logErro);
+                        return null;
+
 
         }
 
         try {
+            System.out.println("Inserindo kmrodados");
 
             String sqlSelect = "SELECT COUNT(*) FROM kmrodado";
 
             Integer count = template.queryForObject(sqlSelect, Integer.class);
-          if(count >0){
+            System.out.println(count);
+          if(count ==0){
               String sql = """
         INSERT INTO kmrodado (idVeiculo, kmPercorrido, gastoCombustivel, manutencao, custos)
         VALUES (?, ?, ?, ?, ?);
@@ -96,50 +124,22 @@ public class ExportacaoDAO {
           }
         } catch (Exception e) {
             System.out.println("Erro ao inserir kms: " + e);
-            erros.add(e);
+            Long fim = System.nanoTime();
+            Log logErro = new Log(
+                    LocalDateTime.now(),
+                    "Erro ao ler e inserir KMs Rodados",
+                    null,
+                    "Inserção",
+                    (fim-inicioDados)/ 1_000_000,
+                    "ERRO"
+            );
+            service.falha(logErro);
+                        return null;
+
 
         }
 
         try {
-            String sqlCount = "SELECT COUNT(*) FROM frete";
-
-            Integer count = template.queryForObject(sqlCount, Integer.class);
-
-            int inicio = count;
-
-            // Verifica se já existem registros
-            if (count > 0) {
-
-                String sqlVerificar = """
-            SELECT docFiscal
-            FROM frete
-            ORDER BY idFrete ASC
-            LIMIT 1 OFFSET ?;
-            """;
-
-                String docBanco = template.queryForObject(
-                        sqlVerificar,
-                        String.class,
-                        count - 1
-                );
-
-                String docLista = String.valueOf(this.fretes.get(count - 1).getDocFiscal());
-
-                if (!docBanco.equals(docLista)) {
-                    System.out.println("Erro: os registros do banco não correspondem à lista Java!");
-                    return "Divergência nos documentos fiscais";
-                }
-            }
-
-            // Limita a inserção a 20 mil registros
-            int fim = Math.min(inicio + 20000, this.fretes.size());
-
-            if (inicio >= this.fretes.size()) {
-                return "Todos os fretes já foram processados";
-            }
-
-            List<Frete> lote = this.fretes.subList(inicio, fim);
-
             String sql = """
         INSERT INTO frete (
             idEmpresa, veiculoId, docFiscal, dataFrete,
@@ -151,7 +151,7 @@ public class ExportacaoDAO {
         );
         """;
 
-            template.batchUpdate(sql, lote, lote.size(),
+            template.batchUpdate(sql, this.fretes, this.fretes.size(),
                     (ps, f) -> {
                         ps.setInt(1, f.getIdEmpresa());
                         ps.setInt(2, f.getVeiculoId());
@@ -164,37 +164,32 @@ public class ExportacaoDAO {
                         ps.setInt(9, f.getDocFiscal());
                     });
 
-            System.out.println("Fretes processados: " + inicio + " até " + fim);
-            System.out.println("Próxima execução começará no registro: " + fim);
-
         } catch (Exception e) {
             System.out.println("Erro ao inserir fretes: " + e);
-            erros.add(e);
-
+            Long fim = System.nanoTime();
+            Log logErro = new Log(
+                    LocalDateTime.now(),
+                    "Erro ao ler e inserir fretes",
+                    null,
+                    "Inserção",
+                    (fim-inicioDados)/ 1_000_000,
+                    "ERRO"
+            );
+            service.falha(logErro);
+            return null;
         }
         Long fim = System.nanoTime();
         Long tempoLeituraMs = (fim-inicioDados)/ 1_000_000;
         Integer qtdRegistrosLidos = this.veiculos.size()+this.clientes.size()+200000+this.kms.size();
-        new Log(
+        Log logfim = new Log(
                 LocalDateTime.now(),
                 "Inserção nas tabelas Veiculo, Frete, kmrodado, destinatario concluida com sucesso",
                 qtdRegistrosLidos,
                 "Inserção",
                 tempoLeituraMs,
-                "Sucess"
+                "SUCESSO"
         );
-        if(erros.size()>0){
-            for (Exception erro : erros) {
-                new Log(
-                        LocalDateTime.now(),
-                        erro.getMessage(),
-                        qtdRegistrosLidos,
-                        "Inserção",
-                        tempoLeituraMs,
-                        "Error"
-                );
-            }
-        }
+        service.fim(logfim);
         return "Inserção finalizada";
     }
 }

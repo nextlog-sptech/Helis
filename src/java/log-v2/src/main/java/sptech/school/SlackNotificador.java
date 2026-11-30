@@ -1,3 +1,4 @@
+
 package sptech.school;
 
 import java.net.URI;
@@ -7,15 +8,16 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 
-public class         SlackNotificador {
+public class SlackNotificador {
 
-    private static final DateTimeFormatter FORMATO_HORARIO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    private static final DateTimeFormatter FORMATO_HORARIO =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     private final String webhookUrl;
     private final HttpClient cliente;
 
     public SlackNotificador() {
-        this(System.getenv("SLACK_WEBHOOK_URL"));
+        this("");
     }
 
     public SlackNotificador(String webhookUrl) {
@@ -25,20 +27,124 @@ public class         SlackNotificador {
                 .build();
     }
 
-    public void notificarErro(Log log) {
-        if (webhookUrl == null || webhookUrl.isBlank()) {
-            System.out.println("SLACK_WEBHOOK_URL não configurada, notificação do Slack não enviada");
-            return;
+    public void enviar(Log log) {
+
+        String tipo = log.getTipo().toUpperCase();
+
+        String emoji;
+        String cor;
+
+        switch (tipo) {
+            case "ERRO" -> {
+                emoji = "🚨";
+                cor = "#FF0000";
+            }
+            case "SUCESSO" -> {
+                emoji = "✅";
+                cor = "#2EB67D";
+            }
+            default -> {
+                emoji = "ℹ️";
+                cor = "#36C5F0";
+            }
         }
 
-        String texto = ":rotating_light: *Erro no Helis*\n"
-                + "*Serviço:* " + log.getServico() + "\n"
-                + "*Mensagem:* " + log.getMensagem() + "\n"
-                + "*Horário:* " + (log.getHorario() != null ? log.getHorario().format(FORMATO_HORARIO) : "-") + "\n"
-                + "*Registros lidos:* " + log.getQtdRegistrosLidos() + "\n"
-                + "*Tempo de leitura:* " + log.getTempoLeituraMs() + " ms";
+        String horario = log.getHorario() != null
+                ? log.getHorario().format(FORMATO_HORARIO)
+                : "-";
 
-        String corpo = "{\"text\":\"" + escaparJson(texto) + "\"}";
+        StringBuilder campos = new StringBuilder();
+
+        campos.append("""
+                {
+                  "type": "mrkdwn",
+                  "text": "*Serviço:*\\n%s"
+                }
+                """.formatted(escaparJson(log.getServico())));
+
+        campos.append("""
+                ,{
+                  "type": "mrkdwn",
+                  "text": "*Tipo:*\\n%s"
+                }
+                """.formatted(escaparJson(tipo)));
+
+        if (log.getQtdRegistrosLidos() != null) {
+            campos.append("""
+                    ,{
+                      "type": "mrkdwn",
+                      "text": "*Registros lidos:*\\n%d"
+                    }
+                    """.formatted(log.getQtdRegistrosLidos()));
+        }
+
+        if (log.getTempoLeituraMs() != null) {
+            campos.append("""
+                    ,{
+                      "type": "mrkdwn",
+                      "text": "*Tempo de leitura:*\\n%d ms"
+                    }
+                    """.formatted(log.getTempoLeituraMs()));
+        }
+
+        String texto = emoji + " Helis - " + tipo;
+
+        String corpo = """
+        {
+          "attachments": [
+            {
+              "color": "%s",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "%s"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    %s
+                  ]
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Mensagem:*\\n%s"
+                  }
+                },
+                {
+                  "type": "context",
+                  "elements": [
+                    {
+                      "type": "mrkdwn",
+                      "text": "Horário: %s"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+        """.formatted(
+                cor,
+                escaparJson(texto),
+                campos,
+                escaparJson(log.getMensagem()),
+                horario
+        );
+
+        enviarJson(corpo);
+    }
+
+    private void enviarJson(String corpo) {
+
+        if (webhookUrl == null || webhookUrl.isBlank()) {
+            System.out.println("SLACK_WEBHOOK_URL não configurada, notificação não enviada");
+            return;
+        }
 
         try {
             HttpRequest requisicao = HttpRequest.newBuilder(URI.create(webhookUrl))
@@ -47,20 +153,31 @@ public class         SlackNotificador {
                     .POST(HttpRequest.BodyPublishers.ofString(corpo))
                     .build();
 
-            HttpResponse<String> resposta = cliente.send(requisicao, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> resposta = cliente.send(
+                    requisicao,
+                    HttpResponse.BodyHandlers.ofString()
+            );
 
             if (resposta.statusCode() == 200) {
-                System.out.println("Notificação de erro enviada ao Slack");
+                System.out.println("Notificação enviada ao Slack");
             } else {
-                System.out.println("Slack recusou a notificação: HTTP " + resposta.statusCode() + " - " + resposta.body());
+                System.out.println("Slack recusou a notificação: HTTP "
+                        + resposta.statusCode() + " - " + resposta.body());
             }
+
         } catch (Exception e) {
-            System.out.println("Falha ao enviar notificação ao Slack: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            System.out.println("Falha ao enviar notificação ao Slack: "
+                    + (e.getMessage() != null
+                    ? e.getMessage()
+                    : e.getClass().getSimpleName()));
         }
     }
 
     private String escaparJson(String texto) {
+        if (texto == null) return "-";
+
         StringBuilder sb = new StringBuilder();
+
         for (char c : texto.toCharArray()) {
             switch (c) {
                 case '"' -> sb.append("\\\"");
@@ -77,6 +194,7 @@ public class         SlackNotificador {
                 }
             }
         }
+
         return sb.toString();
     }
 }

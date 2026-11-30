@@ -19,31 +19,32 @@ public class Log {
         this.servico = servico;
         this.tempoLeituraMs = tempoLeituraMs;
         this.tipo = tipo;
-
+    }
+    public boolean salvar() {
         Conexao conexao = new Conexao();
         JdbcTemplate template = new JdbcTemplate(conexao.getConexao());
+        try {
 
-        String sql = """
-        INSERT INTO log (
-            tipo, horario, mensagem, servico,
-            qtdRegistrosLidos, tempoLeituraMs
-        ) VALUES (?, ?, ?, ?, ?, ?);
-        """;
+            String sql = """
+                INSERT INTO log (
+                    tipo, horario, mensagem, servico,
+                    qtdRegistrosLidos, tempoLeituraMs
+                ) VALUES (?, ?, ?, ?, ?, ?);
+                """;
 
-        template.update(sql,
-                this.tipo,
-                java.sql.Timestamp.valueOf(this.horario),
-                this.mensagem,
-                this.servico,
-                this.qtdRegistrosLidos,
-                this.tempoLeituraMs
-        );
+            template.update(sql,
+                    this.tipo,
+                    java.sql.Timestamp.valueOf(this.horario),
+                    this.mensagem,
+                    this.servico,
+                    this.qtdRegistrosLidos,
+                    this.tempoLeituraMs
+            );
+            return true;
+        }catch (Exception e){
+            return false;
+        }
     }
-
-    public Log(){
-
-    }
-
     public LocalDateTime getHorario() {
         return horario;
     }

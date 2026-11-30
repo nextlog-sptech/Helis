@@ -1,5 +1,6 @@
 package sptech.school;
 
+import org.apache.commons.logging.LogFactory;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -17,11 +18,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Ler {
+    private static final org.apache.commons.logging.Log log = LogFactory.getLog(Ler.class);
+    Integer idEmp = 1;
 
 
     public void lerArquivo() {
-
         try {
+            Service service = new Service(idEmp);
+            service.inicio();
             Long inicio = System.nanoTime();
             File arquivo = new File("base.xlsx");
             try (Workbook workbook = new XSSFWorkbook(arquivo)) {
@@ -33,16 +37,8 @@ public class Ler {
                 Integer qtdRegistrosLidos = veiculos.size()+clientes.size()+fretes.size()+kmRodados.size();
                 Long fim = System.nanoTime();
                 Long tempoLeituraMs = (fim-inicio)/ 1_000_000;
-                Log logLeitura = new Log(
-                        LocalDateTime.now(),
-                        "Leitura concluida com sucesso",
-                        qtdRegistrosLidos,
-                        "LEITURA",
-                        tempoLeituraMs,
-                        "Sucess"
-                );
                 ExportacaoDAO exportar = new ExportacaoDAO(fretes,clientes,kmRodados,veiculos);
-                System.out.println(exportar.inserirDados());
+                System.out.println(exportar.inserirDados(idEmp));
             }
 
         } catch (Exception e) {
@@ -62,7 +58,7 @@ public class Ler {
                 String marca = registro.getCell(2).getStringCellValue();
                 String tipo = registro.getCell(3).getStringCellValue();
                 String bau = registro.getCell(4).getStringCellValue();
-                Veiculo veiculo = new Veiculo(placa, marca, tipo, bau, 1);
+                Veiculo veiculo = new Veiculo(placa, marca, tipo, bau, idEmp);
                 lista.add(veiculo);
             }
         } catch (Exception e) {
@@ -85,7 +81,7 @@ public class Ler {
                 Integer idCliente = (int) registro.getCell(0).getNumericCellValue();
                 String cidade = registro.getCell(1).getStringCellValue();
                 String uf = registro.getCell(2).getStringCellValue();
-                Cliente cliente = new Cliente(cidade, uf,idCliente);
+                Cliente cliente = new Cliente(cidade, uf,idCliente,idEmp);
                 lista.add(cliente);
             }
         } catch (Exception e) {
@@ -136,7 +132,7 @@ public class Ler {
                     continue;
                 }
 
-                Integer idEmpresa = 1;
+
                 LocalDate dataFrete = registro.getCell(0)
                         .getLocalDateTimeCellValue().toLocalDate();
                 Integer destinatarioId = (int) registro.getCell(1).getNumericCellValue();
@@ -147,7 +143,7 @@ public class Ler {
                 Double valorMercadoria = registro.getCell(7).getNumericCellValue();
 
                 Frete frete = new Frete(
-                        idEmpresa, veiculoId, docFiscal, dataFrete,
+                        idEmp, veiculoId, docFiscal, dataFrete,
                         valorFrete, peso, valorMercadoria, destinatarioId
                 );
 

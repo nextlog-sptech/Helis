@@ -1,7 +1,6 @@
 package sptech.school.tabelas;
 
 import java.math.BigDecimal;
-
 public class KmRodado {
 
     private Integer idVeiculo;

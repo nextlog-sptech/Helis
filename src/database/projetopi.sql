@@ -53,7 +53,10 @@ create table veiculo(
 create table destinatario(
     idDestinatario int primary key auto_increment,
     cidade varchar(45) NOT NULL,
-    uf char(2) NOT NULL
+    uf char(2) NOT NULL,
+    empresaId int,
+         foreign key(empresaId)
+            references empresa(idEmpresa)
 );
 
 create table frete(
@@ -97,7 +100,7 @@ create table log(
     horario datetime NOT NULL,
     mensagem varchar(300 ) NOT NULL,
     servico varchar(45) NOT NULL,
-    qtdRegistrosLidos INT NOT NULL,
+    qtdRegistrosLidos INT,
     tempoLeituraMs BIGINT
 );
 
