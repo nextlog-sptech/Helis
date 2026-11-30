@@ -12,24 +12,37 @@ import sptech.school.tabelas.Veiculo;
 import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Ler {
 
-    public void lerArquivo() {
-        try {
-            File arquivo = new File("base.xlsx");
 
+    public void lerArquivo() {
+
+        try {
+            Long inicio = System.nanoTime();
+            File arquivo = new File("base.xlsx");
             try (Workbook workbook = new XSSFWorkbook(arquivo)) {
                 System.out.printf("Iniciando leitura do arquivo %s%n", "teste");
                 List<Veiculo> veiculos =montarVeiculos(workbook.getSheetAt(0));
                 List<Cliente> clientes =montarClientes(workbook.getSheetAt(1));
                 List<Frete> fretes = montarFretes(workbook.getSheetAt(2));
                 List<KmRodado> kmRodados =montarKmRodado(workbook.getSheetAt(3));
-
+                Integer qtdRegistrosLidos = veiculos.size()+clientes.size()+fretes.size()+kmRodados.size();
+                Long fim = System.nanoTime();
+                Long tempoLeituraMs = (fim-inicio)/ 1_000_000;
+                Log logLeitura = new Log(
+                        LocalDateTime.now(),
+                        "Leitura concluida com sucesso",
+                        qtdRegistrosLidos,
+                        "LEITURA",
+                        tempoLeituraMs,
+                        "Sucess"
+                );
                 ExportacaoDAO exportar = new ExportacaoDAO(fretes,clientes,kmRodados,veiculos);
-                exportar.inserirDados();
+                System.out.println(exportar.inserirDados());
             }
 
         } catch (Exception e) {
@@ -69,9 +82,10 @@ public class Ler {
                     continue;
                 }
 
+                Integer idCliente = (int) registro.getCell(0).getNumericCellValue();
                 String cidade = registro.getCell(1).getStringCellValue();
                 String uf = registro.getCell(2).getStringCellValue();
-                Cliente cliente = new Cliente(cidade, uf);
+                Cliente cliente = new Cliente(cidade, uf,idCliente);
                 lista.add(cliente);
             }
         } catch (Exception e) {

@@ -1,9 +1,10 @@
 package sptech.school;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+
 import java.time.LocalDateTime;
 
 public class Log {
-    private Integer idLog;
     private String tipo;
     private LocalDateTime horario;
     private String mensagem;
@@ -11,14 +12,32 @@ public class Log {
     private Integer qtdRegistrosLidos;
     private Long tempoLeituraMs;
 
-    public Log(LocalDateTime horario, Integer id, String mensagem, Integer qtdRegistrosLidos, String servico, Long tempoLeituraMs, String tipo) {
+    public Log(LocalDateTime horario, String mensagem, Integer qtdRegistrosLidos, String servico, Long tempoLeituraMs, String tipo) {
         this.horario = horario;
-        this.idLog = id;
         this.mensagem = mensagem;
         this.qtdRegistrosLidos = qtdRegistrosLidos;
         this.servico = servico;
         this.tempoLeituraMs = tempoLeituraMs;
         this.tipo = tipo;
+
+        Conexao conexao = new Conexao();
+        JdbcTemplate template = new JdbcTemplate(conexao.getConexao());
+
+        String sql = """
+        INSERT INTO log (
+            tipo, horario, mensagem, servico,
+            qtdRegistrosLidos, tempoLeituraMs
+        ) VALUES (?, ?, ?, ?, ?, ?);
+        """;
+
+        template.update(sql,
+                this.tipo,
+                java.sql.Timestamp.valueOf(this.horario),
+                this.mensagem,
+                this.servico,
+                this.qtdRegistrosLidos,
+                this.tempoLeituraMs
+        );
     }
 
     public Log(){
@@ -33,13 +52,6 @@ public class Log {
         this.horario = horario;
     }
 
-    public Integer getId() {
-        return idLog;
-    }
-
-    public void setId(Integer id) {
-        this.idLog = id;
-    }
 
     public String getMensagem() {
         return mensagem;
@@ -85,7 +97,6 @@ public class Log {
     public String toString() {
         return "Log{" +
                 "horario=" + horario +
-                ", id=" + idLog +
                 ", tipo='" + tipo + '\'' +
                 ", mensagem='" + mensagem + '\'' +
                 ", servico='" + servico + '\'' +

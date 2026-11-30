@@ -3,7 +3,6 @@ package sptech.school.tabelas;
 import java.time.LocalDate;
 
 public class Frete {
-
     private Integer idEmpresa;
     private Integer veiculoId;
     private Integer docFiscal;

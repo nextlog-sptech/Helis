@@ -14,6 +14,7 @@ public class Veiculo {
         this.tipoVeiculo = tipoVeiculo;
         this.bau = bau;
         this.empresaId = empresaId;
+
     }
 
     public String getPlaca() {

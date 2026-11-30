@@ -1,12 +1,14 @@
 package sptech.school.tabelas;
 
 public class Cliente {
+    private Integer id;
     private String cidade;
     private String uf;
 
-    public Cliente(String cidade, String uf) {
+    public Cliente(String cidade, String uf,Integer id) {
         this.cidade = cidade;
         this.uf = uf;
+        this.id = id;
     }
 
     public String getCidade() {
@@ -23,5 +25,9 @@ public class Cliente {
 
     public void setUf(String uf) {
         this.uf = uf;
+    }
+
+    public Integer getId() {
+        return id;
     }
 }
