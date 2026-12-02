@@ -1,1 +1,273 @@
-<h1>Config</h1>
+<!DOCTYPE html>
+<html lang="PT-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="assets/icon/logo.svg" type="image/x-icon">
+    <title>Configurações</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/config.css">
+</head>
+<!-- Cada página possui seu próprio arquivo JS e CSS. Dê preferência ao uso dos arquivos existentes e, caso seja necessário, crie novos arquivos. -->
+
+<body>
+
+    <main>
+        <div class="sidebar" id="sidebar"></div>
+        <div class="main-posLogin">
+            <div class="topo">
+                <div class="titulo">
+                    Configurações
+                </div>
+                <div class="user" id="userNav"></div>
+            </div>
+            <div class="conteudo">
+
+                <div class="config-card card" id="card-usuario">
+                    <div class="config-titulo">
+                        <i class="fa-regular fa-user"></i>
+                        <span>Meus dados</span>
+                        <button type="button" class="botao-editar" onclick="editar('usuario')">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                    </div>
+
+                    <form class="config-form" autocomplete="off" onsubmit="salvar(event, 'usuario')">
+                        <div class="config-campos">
+                            <label class="config-campo">
+                                <span>Nome</span>
+                                <input type="text" data-campo="nome" class="editavel" maxlength="45" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>CPF</span>
+                                <input type="text" data-campo="cpf" disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Email</span>
+                                <input type="email" data-campo="email" class="editavel" maxlength="60" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Telefone</span>
+                                <input type="tel" data-campo="telefone" class="editavel" maxlength="11" pattern="[0-9]{10,11}" title="Digite 10 ou 11 números" oninput="somenteNumeros(this)" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Cargo</span>
+                                <input type="text" data-campo="cargo" disabled>
+                            </label>
+                            <label class="config-campo so-edicao">
+                                <span>Senha atual</span>
+                                <input type="password" data-campo="senhaAtual" class="editavel" autocomplete="new-password" disabled>
+                            </label>
+                            <label class="config-campo so-edicao">
+                                <span>Nova senha</span>
+                                <input type="password" data-campo="senha" class="editavel" autocomplete="new-password" disabled>
+                            </label>
+                            <label class="config-campo so-edicao">
+                                <span>Confirmar nova senha</span>
+                                <input type="password" data-campo="confirmarSenha" class="editavel" autocomplete="new-password" disabled>
+                            </label>
+                        </div>
+
+                        <div class="config-botoes">
+                            <button type="submit" class="botao-salvar">Salvar</button>
+                            <button type="button" class="botao-cancelar" onclick="cancelar('usuario')">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div class="config-perigo">
+                        <p>Excluir minha conta apaga o meu acesso ao sistema.</p>
+                        <button type="button" class="botao-excluir" onclick="abrirConfirmacao('Excluir conta', 'Tem certeza que deseja excluir a sua conta? Essa ação não pode ser desfeita.', excluirUsuario)">
+                            Excluir minha conta
+                        </button>
+                    </div>
+                </div>
+
+                <div class="config-card card">
+                    <div class="config-titulo">
+                        <i class="fa-solid fa-palette"></i>
+                        <span>Aparência</span>
+                    </div>
+                    <div class="config-opcoes">
+                        <div class="config-linha">
+                            <span class="config-texto">Modo escuro</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="toggleTema" autocomplete="off" onchange="setarTema(true)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-card card so-admin oculto" id="card-empresa">
+                    <div class="config-titulo">
+                        <i class="fa-solid fa-building"></i>
+                        <span>Dados da empresa</span>
+                        <button type="button" class="botao-editar" onclick="editar('empresa')">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                    </div>
+
+                    <form class="config-form" autocomplete="off" onsubmit="salvar(event, 'empresa')">
+                        <div class="config-campos">
+                            <label class="config-campo">
+                                <span>Razão social</span>
+                                <input type="text" data-campo="razao" class="editavel" maxlength="45" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Nome fantasia</span>
+                                <input type="text" data-campo="nomeFant" class="editavel" maxlength="45" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>CNPJ</span>
+                                <input type="text" data-campo="cnpj" disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Email</span>
+                                <input type="email" data-campo="email" class="editavel" maxlength="60" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Telefone</span>
+                                <input type="tel" data-campo="telefone" class="editavel" maxlength="11" pattern="[0-9]{10,11}" title="Digite 10 ou 11 números" oninput="somenteNumeros(this)" required disabled>
+                            </label>
+                        </div>
+
+                        <div class="config-botoes">
+                            <button type="submit" class="botao-salvar">Salvar</button>
+                            <button type="button" class="botao-cancelar" onclick="cancelar('empresa')">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div class="config-perigo">
+                        <p>Excluir a empresa apaga todos os dados dela: usuários, veículos e fretes.</p>
+                        <button type="button" class="botao-excluir" onclick="abrirConfirmacao('Excluir empresa', 'Tem certeza que deseja excluir a empresa? Usuários, veículos e fretes serão apagados e essa ação não pode ser desfeita.', excluirEmpresa)">
+                            Excluir empresa
+                        </button>
+                    </div>
+                </div>
+
+                <div class="config-card card so-admin oculto" id="card-endereco">
+                    <div class="config-titulo">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>Endereço da empresa</span>
+                        <button type="button" class="botao-editar" onclick="editar('endereco')">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                    </div>
+
+                    <form class="config-form" autocomplete="off" onsubmit="salvar(event, 'endereco')">
+                        <div class="config-campos">
+                            <label class="config-campo">
+                                <span>CEP</span>
+                                <input type="text" data-campo="cep" class="editavel" maxlength="8" pattern="[0-9]{8}" title="Digite os 8 números do CEP" oninput="buscarCep(this)" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Logradouro</span>
+                                <input type="text" data-campo="logradouro" class="editavel" maxlength="45" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Número</span>
+                                <input type="text" data-campo="numero" class="editavel" maxlength="5" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Complemento</span>
+                                <input type="text" data-campo="complemento" class="editavel" maxlength="45" disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Bairro</span>
+                                <input type="text" data-campo="bairro" class="editavel" maxlength="45" required disabled>
+                            </label>
+                            <label class="config-campo">
+                                <span>Cidade</span>
+                                <input type="text" data-campo="cidade" class="editavel" maxlength="45" required disabled>
+                            </label>
+                        </div>
+
+                        <div class="config-botoes">
+                            <button type="submit" class="botao-salvar">Salvar</button>
+                            <button type="button" class="botao-cancelar" onclick="cancelar('endereco')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="config-card card so-admin oculto" id="card-slack">
+                    <div class="config-titulo">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>Notificações</span>
+                        <button type="button" class="botao-editar" onclick="editar('slack')">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                    </div>
+
+                    <form class="config-form" autocomplete="off" onsubmit="salvar(event, 'slack')">
+                        <div class="config-campos">
+                            <label class="config-campo">
+                                <span>Endereço de envio (Slack)</span>
+                                <input type="url" data-campo="enderecoEnvio" class="editavel" maxlength="100" placeholder="https://hooks.slack.com/..." disabled>
+                            </label>
+                        </div>
+
+                        <div class="config-botoes">
+                            <button type="submit" class="botao-salvar">Salvar</button>
+                            <button type="button" class="botao-cancelar" onclick="cancelar('slack')">Cancelar</button>
+                        </div>
+                    </form>
+
+                    <div class="config-opcoes">
+                        <div class="config-linha">
+                            <span class="config-texto">Notificações</span>
+                            <label class="toggle">
+                                <input type="checkbox" data-campo="ativado" onchange="alternarSlack(this)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <p class="config-subtitulo">Notificar quando:</p>
+
+                        <div class="config-subs bloqueado" id="slackSubs">
+                            <div class="config-linha">
+                                <span class="config-texto">Iniciar leitura</span>
+                                <label class="toggle">
+                                    <input type="checkbox" data-campo="iniciarLeitura" onchange="alternarSlack(this)" disabled>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="config-linha">
+                                <span class="config-texto">Finalizar leitura</span>
+                                <label class="toggle">
+                                    <input type="checkbox" data-campo="finalizarLeitura" onchange="alternarSlack(this)" disabled>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="config-linha">
+                                <span class="config-texto">Falha na leitura</span>
+                                <label class="toggle">
+                                    <input type="checkbox" data-campo="falha" onchange="alternarSlack(this)" disabled>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div class="confirma-fundo" id="modalConfirma" onclick="fecharConfirmacao()">
+        <div class="confirma-modal" onclick="event.stopPropagation()">
+            <h2 class="confirma-titulo" id="confirmaTitulo"></h2>
+            <p class="confirma-texto" id="confirmaTexto"></p>
+            <div class="confirma-botoes">
+                <button type="button" class="botao-cancelar" onclick="fecharConfirmacao()">Cancelar</button>
+                <button type="button" class="botao-excluir" onclick="confirmar()">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/componentes/sidebar.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/config.js"></script>
+</body>
+
+</html>
