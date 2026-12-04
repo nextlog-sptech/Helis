@@ -41,7 +41,7 @@ function cadastrar(
     }).then(function (resultadoEmpresa) {
         var idEmpresa = resultadoEmpresa.insertId;
         var instrucaoUsuario = `
-            INSERT INTO usuario (cpf, nome, email, telefone, adm, senha, empresaId) 
+            INSERT INTO usuario (cpf, nome, email, telefone, isAdmin, senha, empresaId) 
             VALUES ('${cpfLimpo}', '${nomeResponsavel}', '${emailResponsavel}', '${telRespLimpo}', true, '${senhaResponsavel}', ${idEmpresa});
         `;
         console.log("Executando a instrução SQL (Usuário Responsável): \n" + instrucaoUsuario);

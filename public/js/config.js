@@ -109,7 +109,33 @@ async function carregarSlack() {
     atualizarBloqueio();
 }
 
+function formatarTelefone(valor) {
+    const numeros = String(valor).replace(/\D/g, "").slice(0, 11);
+
+    if (numeros.length > 10) {
+        return numeros.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+    }
+
+    if (numeros.length > 6) {
+        return numeros.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+    }
+
+    if (numeros.length > 2) {
+        return numeros.replace(/(\d{2})(\d{0,5})/, "($1) $2");
+    }
+
+    return numeros;
+}
+
+function mascaraTelefone(input) {
+    input.value = formatarTelefone(input.value);
+}
+
 function formatar(campo, valor) {
+    if (campo === "telefone") {
+        return formatarTelefone(valor);
+    }
+
     if (campo === "cpf") {
         return String(valor).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
     }
@@ -165,7 +191,13 @@ async function salvar(evento, nome) {
     const campos = {};
 
     card.querySelectorAll(".editavel").forEach(function (campo) {
-        campos[campo.dataset.campo] = campo.value.trim();
+        let valor = campo.value.trim();
+
+        if (campo.dataset.campo === "telefone") {
+            valor = valor.replace(/\D/g, "");
+        }
+
+        campos[campo.dataset.campo] = valor;
     });
 
     if (nome === "usuario") {
