@@ -22,6 +22,7 @@ function cadastrar(
     var cepLimpo = cep ? cep.replace(/\D/g, '') : '';
     var telEmpresaLimpo = telefoneEmpresa ? telefoneEmpresa.replace(/\D/g, '') : '';
     var telRespLimpo = telefoneResponsavel ? telefoneResponsavel.replace(/\D/g, '') : '';
+    var idEmpresa;
 
     var instrucaoEndereco = `
         INSERT INTO endereco (cep, numero, logradouro, complemento, bairro, cidade) 
@@ -39,9 +40,15 @@ function cadastrar(
         console.log("Executando a instrução SQL (Empresa): \n" + instrucaoEmpresa);
         return database.executar(instrucaoEmpresa);
     }).then(function (resultadoEmpresa) {
-        var idEmpresa = resultadoEmpresa.insertId;
+        idEmpresa = resultadoEmpresa.insertId;
+        var instrucaoSlack = `
+            INSERT INTO configSlack (empresaId) VALUES (${idEmpresa});
+        `;
+        console.log("Executando a instrução SQL (ConfigSlack): \n" + instrucaoSlack);
+        return database.executar(instrucaoSlack);
+    }).then(function () {
         var instrucaoUsuario = `
-            INSERT INTO usuario (cpf, nome, email, telefone, adm, senha, empresaId) 
+            INSERT INTO usuario (cpf, nome, email, telefone, isAdmin, senha, empresaId) 
             VALUES ('${cpfLimpo}', '${nomeResponsavel}', '${emailResponsavel}', '${telRespLimpo}', true, '${senhaResponsavel}', ${idEmpresa});
         `;
         console.log("Executando a instrução SQL (Usuário Responsável): \n" + instrucaoUsuario);

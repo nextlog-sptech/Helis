@@ -140,6 +140,7 @@ public class ExportacaoDAO {
         }
 
         try {
+            System.out.println("Inserindo Fretes");
             String sql = """
         INSERT INTO frete (
             idEmpresa, veiculoId, docFiscal, dataFrete,

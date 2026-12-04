@@ -16,6 +16,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class Ler {
     private static final org.apache.commons.logging.Log log = LogFactory.getLog(Ler.class);
@@ -125,13 +128,17 @@ public class Ler {
         System.out.println("lendo fretes");
 
         List<Frete> lista = new ArrayList<>();
-
+        Path arquivo = Paths.get("freteSaves.json");
         try {
-            for (Row registro : planilha) {
-                if (registro.getRowNum() == 0) {
+            int ultimaLinha = Integer.parseInt(Files.readString(arquivo).replaceAll("[^0-9]", ""));
+            int fim = Math.min(ultimaLinha + 10000, planilha.getLastRowNum());
+
+            for (int i = ultimaLinha + 1; i <= fim; i++) {
+                Row registro = planilha.getRow(i);
+
+                if (registro == null) {
                     continue;
                 }
-
 
                 LocalDate dataFrete = registro.getCell(0)
                         .getLocalDateTimeCellValue().toLocalDate();
@@ -148,9 +155,13 @@ public class Ler {
                 );
 
                 lista.add(frete);
+                ultimaLinha = i;
             }
+
+            Files.writeString(arquivo, "{\"lastLine\":" + ultimaLinha + "}");
         } catch (Exception e) {
             System.out.println("Erro ao ler fretes: " + e);
+            lista.clear();
         }
 
         return lista;
