@@ -23,6 +23,7 @@ var funcionarioRouter = require("./src/routes/funcionario");
 var dashboardRouter = require("./src/routes/dashboard");
 var financasRouter = require("./src/routes/financas");
 var fretesRouter = require("./src/routes/fretes");
+var configRouter = require("./src/routes/config");
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -37,6 +38,7 @@ app.use("/funcionario", funcionarioRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/financas", financasRouter);
 app.use("/fretes", fretesRouter);
+app.use("/config", configRouter);
 app.listen(PORTA_APP, function () {
     console.log(`
     ##   ##  ######  ##   ##  ######  ##       ####    #### 

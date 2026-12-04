@@ -97,12 +97,15 @@ sidebar.innerHTML = `
 `;
 
 userNav.innerHTML = `
- <button onclick="abrirModalConfig()" href="" class="userButton temaButton"> <i class="fa-solid   fa-gear"></i></button>
-
+ <button  onclick="window.location.href='config.html'" href="" class="userButton temaButton "> <i class="fa-solid   fa-gear"></i></button>
                     <a href="" class="buttonSair" onclick="sessionStorage.clear()">Sair</a>`;
 
 const paginaAtual = window.location.pathname.split("/").pop();
 
+
+     if (paginaAtual =="config.html") {
+                        userNav.querySelector(".temaButton").classList.add("temaButtonAtivo");
+                    }
 
 const links = sidebar.querySelectorAll(".link");
 

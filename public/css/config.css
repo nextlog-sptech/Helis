@@ -1,0 +1,395 @@
+/* Por favor usem as variaveis para facilitar a configuração do modo escuro  */
+/* Usem tbm o 'rem' inves do px, nas letras para facilitar a resposividade */
+
+/*
+ Exemplo de como usar as variaveis de cor e o rem
+ .componente{
+    font-size: 30rem;
+    background-color:var(--F6F6F6);
+    color:var(--laranja);
+    border-color:var(--azul);
+ }
+As variaveis estão declaradas no arquivo global.css
+Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
+
+ */
+/* *{
+   border: 1px solid red;
+ }  */
+
+.card {
+    border: solid 2px;
+    border-radius: 35px;
+    background: var(--branco);
+    border-color: var(--branco);
+    box-sizing: border-box;
+    box-shadow: 0 0px 2.9px 1px rgba(0, 0, 0, 0.06);
+}
+
+.conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 20px;
+}
+
+.oculto {
+    display: none;
+}
+
+.config-card {
+    padding: 24px 28px;
+}
+
+.config-titulo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    color: var(--cinza);
+}
+
+.config-titulo i {
+    font-size: 26rem;
+}
+
+.config-titulo span {
+    font-size: 18rem;
+    font-weight: 500;
+}
+
+.config-titulo .botao-editar {
+    margin-left: auto;
+}
+
+.config-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.config-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.config-campo span {
+    font-size: 13rem;
+    font-weight: 500;
+    color: var(--azul);
+}
+
+.config-campo input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    font-size: 14rem;
+    color: var(--texto);
+    background-color: var(--branco);
+    border: 1px solid var(--cinza2);
+    border-radius: 6px;
+}
+
+.config-campo input:focus {
+    outline: none;
+    border-color: var(--azul);
+}
+
+.config-campo input:disabled {
+    opacity: 1;
+    cursor: default;
+    color: var(--texto);
+    -webkit-text-fill-color: var(--texto);
+    background-color: var(--fundo);
+}
+
+.editando .config-campo input:disabled {
+    cursor: not-allowed;
+}
+
+.so-edicao {
+    display: none;
+}
+
+.editando .so-edicao {
+    display: flex;
+}
+
+.botao-editar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: var(--azul);
+    background-color: transparent;
+    border: 1px solid var(--azul);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-editar i {
+    font-size: 12rem;
+}
+
+.botao-editar:hover {
+    color: #fff;
+    background-color: var(--azul);
+}
+
+.editando .botao-editar {
+    display: none;
+}
+
+.config-botoes {
+    display: none;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.editando .config-botoes {
+    display: flex;
+}
+
+.botao-salvar {
+    width: 114px;
+    height: 34px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: var(--azul);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-salvar:hover {
+    background-color: var(--azulEscuro);
+}
+
+.botao-cancelar {
+    font-size: 14rem;
+    color: var(--laranja);
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.botao-cancelar:hover {
+    text-decoration: underline;
+}
+
+.config-perigo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cinza2);
+}
+
+.config-perigo p {
+    font-size: 14rem;
+    color: var(--cinza);
+}
+
+.botao-excluir {
+    height: 34px;
+    padding: 0 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: var(--laranja);
+    background-color: transparent;
+    border: 1px solid var(--laranja);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-excluir:hover {
+    color: #fff;
+    background-color: var(--laranja);
+}
+
+#card-slack .config-opcoes {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--cinza2);
+}
+
+.config-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 480px;
+    min-height: 40px;
+    margin-top: 12px;
+}
+
+.config-texto {
+    font-size: 18rem;
+    font-weight: 600;
+    color: var(--azulEscuro);
+}
+
+.config-subtitulo {
+    min-height: 32px;
+    margin-top: 12px;
+    font-size: 18rem;
+    font-weight: 500;
+    color: var(--cinza);
+}
+
+.config-subs.bloqueado {
+    opacity: 0.5;
+}
+
+.config-subs.bloqueado .config-texto {
+    color: var(--cinza);
+}
+
+.config-subs.bloqueado .toggle {
+    cursor: not-allowed;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 64px;
+    height: 32px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.toggle input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--cinza2);
+    border-radius: 16px;
+    transition: 300ms;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 26px;
+    height: 26px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: 300ms;
+}
+
+.toggle input:checked+.toggle-slider {
+    background-color: var(--azul);
+}
+
+.toggle input:checked+.toggle-slider::before {
+    transform: translateX(32px);
+}
+
+.confirma-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 300ms, visibility 300ms;
+}
+
+.confirma-fundo.aberto {
+    opacity: 1;
+    visibility: visible;
+}
+
+.confirma-modal {
+    box-sizing: border-box;
+    width: 400px;
+    max-width: 100%;
+    padding: 28px;
+    background-color: var(--branco);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transform: scale(0.9);
+    transition: transform 300ms;
+}
+
+.confirma-fundo.aberto .confirma-modal {
+    transform: scale(1);
+}
+
+.confirma-titulo {
+    margin-bottom: 12px;
+    font-size: 24rem;
+    font-weight: 600;
+    color: var(--laranja);
+}
+
+.confirma-texto {
+    margin-bottom: 24px;
+    font-size: 15rem;
+    line-height: 1.4;
+    color: var(--texto);
+}
+
+.confirma-botoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.confirma-botoes .botao-excluir {
+    color: #fff;
+    background-color: var(--laranja);
+}
+
+.confirma-botoes .botao-excluir:hover {
+    background-color: var(--azulEscuro);
+    border-color: var(--azulEscuro);
+}
+
+@media (max-width: 800px) {
+    .config-card {
+        padding: 20px 16px;
+    }
+
+    .config-titulo i {
+        font-size: 22rem;
+    }
+
+    .config-titulo span {
+        font-size: 16rem;
+    }
+
+    .config-texto,
+    .config-subtitulo {
+        font-size: 16rem;
+    }
+}

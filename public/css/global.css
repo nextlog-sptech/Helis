@@ -199,11 +199,31 @@
                             color: var(--azul);
                             font-size: 30px ;
                         }
+                     
+                     }
+                      .temaButton:hover{
+                           background-color: var(--azul) ;
+                               i{
+                            color:#fff;
+                           
+                        }
+                        }  
+                     .temaButtonAtivo{
+                           background-color: var(--azul) ;
+                        border:none;
+                            outline: none;
+                            cursor: pointer;
+                        i{
+                            color: #fff;
+                            font-size: 30px ;
+                        }
                         i:hover{
-                            color: var(--laranja);
+                             color: #fff;
                         }
                      }
-                    
+                     .temaButtonAtivo:hover{
+                           background-color: var(--laranja) ;
+                        }                    
                  .buttonSair {
                      background-color: var(--laranja);
                      height: 40px;
