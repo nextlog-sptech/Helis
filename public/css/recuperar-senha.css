@@ -1,0 +1,504 @@
+ /* Tela de recuperação de senha */
+ /* Segue a mesma base do login.css (card dividido, imagem na esquerda) */
+ /* Lembrando: usar as variaveis do global.css e 'rem' (aqui 1rem = 1px) */
+
+ body {
+   display: flex;
+   flex-direction: column;
+   min-height: 100vh;
+   background-color: var(--fundo);
+ }
+
+ main {
+   flex: 1;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+
+   .quadrado-grande {
+      display: flex;
+      flex-direction: row;
+      min-height: 700rem;
+      width: 85%;
+      margin-bottom: 30rem;
+      background-color: var(--branco);
+      border-radius: 20rem;
+      box-shadow: 0 10rem 20rem rgba(0, 0, 0, 0.25);
+
+      .quadrado-1 {
+         display: flex;
+         width: 40%;
+         overflow: hidden;
+         border-radius: 20rem 0 0 20rem;
+         position: relative;
+         align-items: end;
+
+         .imagem {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            object-position: right center;
+            display: block;
+            position: absolute;
+            inset: 0;
+         }
+
+         .texto-lateral {
+            position: relative;
+            margin: 0 0 50rem 30rem;
+            font-size: 35rem;
+            font-weight: bold;
+            color: var(--branco);
+            z-index: 1;
+         }
+
+         &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 120rem 100rem rgba(0, 0, 0, 0.5);
+         }
+      }
+
+      .quadrado-2 {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         width: 60%;
+         padding: 50rem 0;
+
+         .informacoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 30rem;
+         }
+      }
+   }
+ }
+
+ /* ===== Etapas (mesma ideia do cadastro) ===== */
+
+ .etapas {
+   display: flex;
+   gap: 10rem;
+   width: 50%;
+   margin-bottom: 10rem;
+
+   .etapa {
+      flex: 1;
+
+      span {
+         display: block;
+         color: var(--cinza);
+         font-size: 13rem;
+         margin-bottom: 5rem;
+      }
+
+      .etapa-atual {
+         color: var(--azul);
+         font-weight: bold;
+      }
+   }
+
+   .barra,
+   .barra-atual {
+      height: 6rem;
+      border-radius: 10rem;
+      transition: background-color 300ms;
+   }
+
+   .barra {
+      background-color: var(--cinza2);
+   }
+
+   .barra-atual {
+      background-color: var(--azul);
+   }
+ }
+
+ /* ===== Cada passo ===== */
+
+ .passo {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   width: 100%;
+   gap: 30rem;
+   animation: aparecer 250ms ease;
+ }
+
+ .passo.hidden {
+   display: none;
+ }
+
+ @keyframes aparecer {
+   from { opacity: 0; transform: translateY(8rem); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+
+ .titulo {
+   font-size: 45rem;
+   color: var(--azul);
+   text-align: center;
+ }
+
+ .subtitulo {
+   width: 50%;
+   margin-top: -15rem;
+   text-align: center;
+   color: var(--cinza);
+   font-size: 15rem;
+   line-height: 1.5;
+
+   strong {
+      color: var(--texto);
+      font-size: 15rem;
+   }
+ }
+
+ .links {
+   color: var(--laranja);
+   text-decoration: none;
+
+   i {
+      color: var(--laranja);
+      font-size: 13rem;
+      margin-right: 5rem;
+   }
+ }
+
+ .links:hover {
+   text-decoration: underline;
+ }
+
+ /* ===== Campos ===== */
+
+ .campo {
+   display: flex;
+   flex-direction: column;
+   width: 50%;
+   gap: 10rem;
+
+   .label-title {
+      font-size: 18rem;
+      font-weight: bold;
+   }
+
+   .input-icone-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+
+      .input {
+         width: 100%;
+         padding-right: 40rem; /* espaço pro ícone */
+      }
+
+      i {
+         position: absolute;
+         right: 12rem;
+         color: var(--azul);
+         font-size: 20rem;
+      }
+
+      .olhinho {
+         cursor: pointer;
+      }
+   }
+
+   .input {
+      display: flex;
+      box-sizing: border-box;
+      height: 50rem;
+      padding: 0 11rem;
+      background-color: var(--branco);
+      border: 1rem solid var(--cinza);
+      border-radius: 6rem;
+      color: var(--texto);
+      font-size: 15rem;
+      font-family: inherit;
+   }
+
+   .input:focus {
+      outline: none;
+      border-color: var(--azul);
+   }
+
+   .input::placeholder {
+      color: var(--cinza);
+   }
+
+   .input[aria-invalid="true"] {
+      border-color: #e93a2d;
+   }
+ }
+
+ /* Os 6 quadradinhos do código */
+ .codigo-wrapper {
+   display: flex;
+   justify-content: space-between;
+   gap: 10rem;
+
+   .input-codigo {
+      width: 100%;
+      max-width: 60rem;
+      height: 60rem;
+      box-sizing: border-box;
+      text-align: center;
+      font-size: 24rem;
+      font-weight: bold;
+      font-family: inherit;
+      color: var(--azul);
+      background-color: var(--branco);
+      border: 1rem solid var(--cinza);
+      border-radius: 6rem;
+   }
+
+   .input-codigo:focus {
+      outline: none;
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3rem rgba(0, 111, 202, 0.12);
+   }
+
+   .input-codigo.preenchido {
+      border-color: var(--azul);
+   }
+ }
+
+ .codigo-wrapper.erro .input-codigo {
+   border-color: #e93a2d;
+ }
+
+ .mensagem-validacao-campo {
+   display: block;
+   width: 100%;
+   margin-top: 5rem;
+   font-size: 12rem;
+   line-height: 1.4;
+   overflow-wrap: anywhere;
+   color: #e93a2d;
+ }
+
+ .mensagem-validacao-campo.hidden {
+   display: none;
+ }
+
+ /* ===== Botões ===== */
+
+ .campo-botao {
+   display: flex;
+   justify-content: center;
+   width: 100%;
+   margin-top: 10rem;
+ }
+
+ .botao-principal {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   width: 40%;
+   height: 60rem;
+   border: none;
+   border-radius: 5rem;
+   color: var(--branco);
+   background-color: var(--azul);
+   font-family: inherit;
+   font-size: 24rem;
+   font-weight: bold;
+   text-decoration: none;
+   cursor: pointer;
+ }
+
+ .botao-principal:hover {
+   background-color: var(--laranja);
+   transition: 300ms;
+   box-shadow: 0 4rem 8rem rgba(0, 0, 0, 0.30);
+ }
+
+ .botao-principal:disabled {
+   opacity: 0.6;
+   cursor: wait;
+ }
+
+ .reenviar {
+   display: flex;
+   gap: 6rem;
+   align-items: center;
+   color: var(--cinza);
+
+   .nao-tem {
+      font-size: 15rem;
+   }
+
+   .botao-link {
+      border: none;
+      background: none;
+      padding: 0;
+      color: var(--laranja);
+      font-family: inherit;
+      font-size: 15rem;
+      cursor: pointer;
+
+      span {
+         font-size: 15rem;
+      }
+   }
+
+   .botao-link:disabled {
+      color: var(--cinza);
+      cursor: default;
+   }
+
+   .botao-link:not(:disabled):hover {
+      text-decoration: underline;
+   }
+ }
+
+ .icone-sucesso {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   width: 90rem;
+   height: 90rem;
+   border-radius: 50%;
+   background-color: rgba(18, 125, 75, 0.1);
+
+   i {
+      font-size: 40rem;
+      color: #127d4b;
+   }
+ }
+
+ .campo-voltar {
+   margin-top: 10rem;
+ }
+
+ .campo-voltar.hidden {
+   display: none;
+ }
+
+ /* ===== Responsivo ===== */
+
+ @media (max-width: 800px) {
+   main .quadrado-grande {
+      width: 90%;
+   }
+
+   .etapas,
+   .campo,
+   .subtitulo {
+      width: 70%;
+   }
+ }
+
+ @media (max-width: 600px) {
+   /* no celular o global.css deixa o main em coluna, então centraliza pelo align-items */
+   main {
+      padding: 20rem 0;
+      align-items: center;
+      justify-content: flex-start;
+   }
+
+   main .quadrado-grande {
+      flex-direction: column;
+      width: 90%;
+      min-height: auto;
+      margin-bottom: 20rem;
+   }
+
+   main .quadrado-grande .quadrado-1 {
+      width: 100%;
+      height: 160rem;
+      border-radius: 20rem 20rem 0 0;
+   }
+
+   main .quadrado-grande .quadrado-1 .imagem {
+      object-position: center;
+   }
+
+   main .quadrado-grande .quadrado-1 .texto-lateral {
+      font-size: 18rem;
+      margin: 0 0 18rem 18rem;
+   }
+
+   main .quadrado-grande .quadrado-2 {
+      width: 100%;
+      padding: 32rem 0;
+   }
+
+   .passo {
+      gap: 22rem;
+   }
+
+   .titulo {
+      font-size: 24rem;
+   }
+
+   .etapas,
+   .campo,
+   .subtitulo {
+      width: 88%;
+   }
+
+   .etapas .etapa span {
+      font-size: 11rem;
+   }
+
+   .codigo-wrapper {
+      gap: 6rem;
+   }
+
+   .codigo-wrapper .input-codigo {
+      height: 50rem;
+      font-size: 20rem;
+   }
+
+   .botao-principal {
+      width: 88%;
+      height: 48rem;
+      font-size: 20rem;
+   }
+ }
+
+ /* Aviso do modo teste (código na tela, sem precisar de e-mail) */
+ .aviso-teste {
+   display: flex;
+   align-items: center;
+   gap: 10rem;
+   width: 50%;
+   box-sizing: border-box;
+   padding: 12rem 15rem;
+   border-radius: 6rem;
+   border: 1rem dashed var(--laranja);
+   background-color: rgba(255, 120, 0, 0.08);
+   color: var(--texto);
+
+   i {
+      color: var(--laranja);
+      font-size: 16rem;
+   }
+
+   span,
+   strong {
+      font-size: 14rem;
+   }
+
+   strong {
+      letter-spacing: 3rem;
+      color: var(--laranja);
+   }
+ }
+
+ .aviso-teste.hidden {
+   display: none;
+ }
+
+ @media (max-width: 800px) {
+   .aviso-teste { width: 70%; }
+ }
+
+ @media (max-width: 600px) {
+   .aviso-teste { width: 88%; }
+ }

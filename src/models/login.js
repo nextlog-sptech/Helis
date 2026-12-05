@@ -20,7 +20,8 @@ async function buscarPorIdentificador(identificador) {
 }
 
 function atualizarSenha(idUsuario, senhaHash) {
-  return null;
+  const instrucao = `UPDATE usuario SET senha = ? WHERE idUsuario = ?;`;
+  return database.executar(instrucao, [senhaHash, idUsuario]);
 }
 
 module.exports = { buscarPorIdentificador, atualizarSenha };
