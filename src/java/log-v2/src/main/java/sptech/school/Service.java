@@ -2,21 +2,16 @@ package sptech.school;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataAccessException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 
-public class Service {
+public class Service extends SlackNotificador  {
     private Integer idEmpresa;
     private boolean notificacao;
     private boolean inicio;
     private boolean fim;
     private boolean falha;
-    private String endereco;
 
-    SlackNotificador slack = new SlackNotificador();
+
     public Service(Integer idEmpresa) {
         this.idEmpresa = idEmpresa;
 
@@ -29,7 +24,7 @@ public class Service {
         try {
             template.query(sql, rs -> {
                 if (rs.next()) {
-                    this.endereco = rs.getString("enderecoEnvio");
+                    this.webhookUrl = rs.getString("enderecoEnvio");
                     this.notificacao = rs.getBoolean("ativado");
                     this.inicio = rs.getBoolean("iniciarLeitura");
                     this.fim = rs.getBoolean("finalizarLeitura");
@@ -44,19 +39,19 @@ public class Service {
         }
     }
     public void inicio(){
-       if(this.notificacao && this.inicio){
-           Log log = new Log(LocalDateTime.now(),"Leitura das planilhas foram iniciadas",null,"Leitura",null,"Aviso");
-           slack.enviar(log);
-       }
+        if(this.notificacao && this.inicio){
+            Log log = new Log(LocalDateTime.now(),"Leitura das planilhas foram iniciadas",null,"Leitura",null,"Aviso");
+            enviar(log);
+        }
     }
     public void fim(Log log){
         if(this.notificacao && this.fim){
-            slack.enviar(log);
+            enviar(log);
         }
     }
     public void falha(Log log){
         if(this.notificacao && this.falha){
-            slack.enviar(log);
+            enviar(log);
         }
     }
 

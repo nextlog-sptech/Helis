@@ -12,9 +12,9 @@ public class Conexao {
 
         DriverManagerDataSource driver = new DriverManagerDataSource();
 
-        driver.setUsername("root");
-        driver.setPassword("urubu100");
-        driver.setUrl("jdbc:mysql://100.25.180.184:3306/helis");
+        driver.setUsername("helis_user");
+        driver.setPassword("HelisDev#2026!Mysql");
+        driver.setUrl("jdbc:mysql://localhost:3306/helis");
         driver.setDriverClassName("com.mysql.cj.jdbc.Driver");
         this.conexao = driver;
     }

@@ -1,4 +1,3 @@
-
 package sptech.school;
 
 import java.net.URI;
@@ -13,15 +12,10 @@ public class SlackNotificador {
     private static final DateTimeFormatter FORMATO_HORARIO =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-    private final String webhookUrl;
+    protected String webhookUrl;
     private final HttpClient cliente;
 
     public SlackNotificador() {
-        this("");
-    }
-
-    public SlackNotificador(String webhookUrl) {
-        this.webhookUrl = webhookUrl;
         this.cliente = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();

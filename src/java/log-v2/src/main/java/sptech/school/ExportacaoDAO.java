@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ExportacaoDAO {
+public class ExportacaoDAO extends Conexao{
     private List<Frete> fretes;
     private List<Cliente> clientes;
     private List<KmRodado> kms;
@@ -28,8 +28,7 @@ public class ExportacaoDAO {
 
         List<Exception> erros = new ArrayList<>();
         Long inicioDados = System.nanoTime();
-        Conexao conexao = new Conexao();
-        JdbcTemplate template = new JdbcTemplate(conexao.getConexao());
+        JdbcTemplate template = new JdbcTemplate(getConexao());
         System.out.println(this.veiculos);
         try {
             System.out.println("Inserindo veículos");

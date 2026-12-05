@@ -105,7 +105,7 @@ create table log(
 );
 
 create table configSlack(
-enderecoEnvio varchar(100),
+enderecoEnvio varchar(1000),
 ativado boolean default false,
 iniciarLeitura boolean default false,
 finalizarLeitura boolean default false,

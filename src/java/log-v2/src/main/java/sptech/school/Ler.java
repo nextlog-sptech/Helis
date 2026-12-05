@@ -20,7 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class Ler {
+public class Ler{
     private static final org.apache.commons.logging.Log log = LogFactory.getLog(Ler.class);
     Integer idEmp = 1;
 
