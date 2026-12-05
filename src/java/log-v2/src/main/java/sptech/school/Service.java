@@ -41,16 +41,19 @@ public class Service extends SlackNotificador  {
     public void inicio(){
         if(this.notificacao && this.inicio){
             Log log = new Log(LocalDateTime.now(),"Leitura das planilhas foram iniciadas",null,"Leitura",null,"Aviso");
+            log.salvar();
             enviar(log);
         }
     }
     public void fim(Log log){
         if(this.notificacao && this.fim){
+            log.salvar();
             enviar(log);
         }
     }
     public void falha(Log log){
         if(this.notificacao && this.falha){
+            log.salvar();
             enviar(log);
         }
     }
