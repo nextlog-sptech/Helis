@@ -20,6 +20,24 @@ function empresaValida(empresaId) {
         Number(empresaId) > 0;
 }
 
+// Responde o erro e devolve true quando o CPF já é de outro funcionário
+async function cpfJaCadastrado(res, cpf, idIgnorar) {
+    try {
+        var resultadoCpf = await funcionarioModel.buscarCpf(cpf, idIgnorar);
+
+        if (resultadoCpf.length > 0) {
+            enviarErro(res, 409, "Este CPF já está cadastrado!");
+            return true;
+        }
+        return false;
+    } catch (erro) {
+        console.log(erro);
+        console.log("\nHouve um erro ao verificar o CPF! Erro: ", erro.sqlMessage || erro.message);
+        enviarErro(res, 500, "Erro no servidor MySQL");
+        return true;
+    }
+}
+
 async function listar(req, res) {
     var empresaId = req.query.empresaId;
 
@@ -81,6 +99,8 @@ async function cadastrar(req, res) {
             isAdmin: isAdmin === true,
             senha: senha
         };
+
+        if (await cpfJaCadastrado(res, funcionario.cpf)) return;
 
         funcionarioModel.buscarEmail(funcionario.email)
             .then(
@@ -152,6 +172,8 @@ async function editar(req, res) {
             cargo: cargo.trim(),
             isAdmin: isAdmin === true
         };
+
+        if (await cpfJaCadastrado(res, funcionario.cpf, idUsuario)) return;
 
         funcionarioModel.buscarEmail(funcionario.email, idUsuario)
             .then(

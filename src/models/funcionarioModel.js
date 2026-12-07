@@ -63,6 +63,24 @@ function buscarEmail(email, idIgnorar) {
     return database.executar(instrucaoSql, parametros);
 }
 
+// Mesmo padrão do buscarEmail: na edição, ignora o próprio funcionário
+function buscarCpf(cpf, idIgnorar) {
+    console.log("ACESSEI O FUNCIONARIOS MODEL - buscarCpf");
+
+    var instrucaoSql = `
+        SELECT idUsuario
+        FROM usuario
+        WHERE cpf = ?
+        ${idIgnorar ? `AND idUsuario <> ?` : ''};
+    `;
+
+    var parametros = idIgnorar
+        ? [cpf, Number(idIgnorar)]
+        : [cpf];
+
+    return database.executar(instrucaoSql, parametros);
+}
+
 function buscarPorId(idUsuario, empresaId) {
     console.log("ACESSEI O FUNCIONARIOS MODEL - buscarPorId");
 
@@ -128,6 +146,7 @@ module.exports = {
     listar,
     cadastrar,
     buscarEmail,
+    buscarCpf,
     buscarPorId,
     editar,
     excluir
