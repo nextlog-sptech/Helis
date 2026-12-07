@@ -92,6 +92,9 @@ sidebar.innerHTML = `
                 <a href="funcionarios.html"  id="linkMoto"class="link">
                     <i class="fa-solid fa-user"></i> Funcionários
                 </a>
+                <a href="arquivos.html" id="linkArquivos" class="link">
+                    <i class="fa-solid fa-folder-open"></i> Arquivos
+                </a>
              
             </div>
 `;
