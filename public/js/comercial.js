@@ -11,8 +11,13 @@ Chart.defaults.color = '#7b8194';
 
 const empresaId = sessionStorage.EMPRESA_ID;
 const anoAtual = new Date().getFullYear();
-// ano escolhido no filtro; começa no ano mais recente que tem frete
+// ano escolhido no filtro; começa no ano mais recente que tem frete. null = "Todos os anos"
 let anoSelecionado = anoAtual;
+const TODOS_OS_ANOS = 'todos';
+
+function anoParaUrl() {
+    return anoSelecionado || TODOS_OS_ANOS;
+}
 
 const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const faixas = ['Até 1 mil', '1-2 mil', '2-3 mil', '3-4 mil', 'Acima de 4 mil'];
@@ -68,9 +73,11 @@ function mostrarErro(elemento, mensagem) {
 
 function carregarKpis() {
     const ids = ['kpiReceita', 'kpiRentabilidade', 'kpiDespesas', 'kpiFretes'];
+    const ano = anoSelecionado;
 
-    buscarJson(`/financas/kpis/${empresaId}`)
+    buscarJson(`/financas/kpis/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (kpis) {
+            if (ano !== anoSelecionado) return;
             document.getElementById('kpiReceita').textContent = formatarReais(kpis.receitaBruta);
             document.getElementById('kpiRentabilidade').textContent = formatarReais(kpis.rentabilidade);
             document.getElementById('kpiDespesas').textContent = formatarReais(kpis.despesas);
@@ -177,7 +184,7 @@ function plotarFaturamentoMensal(dados) {
 function carregarFaturamentoMensal() {
     const ano = anoSelecionado;
 
-    buscarJson(`/financas/faturamento-mensal/${empresaId}?ano=${ano}`)
+    buscarJson(`/financas/faturamento-mensal/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (dados) {
             // ignora a resposta se o usuário já trocou de ano
             if (ano === anoSelecionado) plotarFaturamentoMensal(dados);
@@ -291,12 +298,14 @@ function plotarTopClientes(mes) {
 }
 
 function filtrarPeriodo() {
-    const ano = Number(document.getElementById('selectAno').value);
+    const valorAno = document.getElementById('selectAno').value;
+    const ano = valorAno === TODOS_OS_ANOS ? null : Number(valorAno);
     const mes = Number(document.getElementById('selectMes').value);
 
     // trocou o ano: busca tudo de novo; os gráficos de rosca já saem no mês escolhido
-    if (ano && ano !== anoSelecionado) {
+    if (ano !== anoSelecionado) {
         anoSelecionado = ano;
+        carregarKpis();
         carregarFaturamentoMensal();
         carregarGraficosDoAno();
         return;
@@ -319,6 +328,12 @@ function carregarAnos() {
             if (anos.length === 0) {
                 anos = [anoAtual];
             }
+
+            const todos = document.createElement('option');
+            todos.value = TODOS_OS_ANOS;
+            todos.textContent = 'Todos os anos';
+            select.appendChild(todos);
+
             preencherSelect('selectAno', anos);
             anoSelecionado = anos[0];
             select.value = anoSelecionado;
@@ -328,7 +343,7 @@ function carregarAnos() {
 function carregarGraficosDoAno() {
     const ano = anoSelecionado;
 
-    buscarJson(`/financas/faixa-valor/${empresaId}?ano=${ano}`)
+    buscarJson(`/financas/faixa-valor/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (dados) {
             if (ano !== anoSelecionado) return;
             dadosFaixas = dados;
@@ -339,7 +354,7 @@ function carregarGraficosDoAno() {
             mostrarErro(document.getElementById('faixaChart'), erro.message);
         });
 
-    buscarJson(`/financas/receita-clientes/${empresaId}?ano=${ano}`)
+    buscarJson(`/financas/receita-clientes/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (dados) {
             if (ano !== anoSelecionado) return;
             dadosClientes = dados;
@@ -461,8 +476,8 @@ if (empresaId) {
     document.getElementById('btnFiltrarVeiculos').addEventListener('click', filtrarVeiculos);
     document.getElementById('limparFiltros').addEventListener('click', limparFiltrosVeiculo);
 
-    carregarKpis();
     carregarAnos().then(function () {
+        carregarKpis();
         carregarFaturamentoMensal();
         carregarGraficosDoAno();
     });
