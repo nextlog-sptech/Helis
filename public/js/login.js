@@ -136,7 +136,46 @@ async function realizarLogin() {
   }
 }
 
+// ===== Máscara de CNPJ no campo "E-mail ou CNPJ" =====
+// Só formata enquanto o texto tem apenas números; se aparecer letra ou "@", vira e-mail.
+let mascaraCnpjAtiva = false;
+
+function mascaraCnpj(valor) {
+  return valor.replace(/\D/g, '').slice(0, 14)
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
+function aplicarMascaraUsuario(evento) {
+  const valor = inputUsuario.value;
+  const pareceEmail = /[a-zA-Z@]/.test(valor);
+
+  if (pareceEmail) {
+    // tira os pontos/barra/traço que a máscara tinha colocado antes de virar e-mail
+    if (mascaraCnpjAtiva) {
+      inputUsuario.value = valor.replace(/[./-]/g, '');
+    }
+    mascaraCnpjAtiva = false;
+    return;
+  }
+
+  if (!/\d/.test(valor)) {
+    mascaraCnpjAtiva = false;
+    return;
+  }
+
+  mascaraCnpjAtiva = true;
+  // ao apagar, não reformata para o backspace não travar nos caracteres da máscara
+  if (evento.inputType && evento.inputType.startsWith('delete')) {
+    return;
+  }
+  inputUsuario.value = mascaraCnpj(valor);
+}
+
 if (inputUsuario) {
+  inputUsuario.addEventListener('input', aplicarMascaraUsuario);
   inputUsuario.addEventListener('input', () => {
     limparErroCampo(inputUsuario);
     if (inputSenha) {

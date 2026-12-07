@@ -135,12 +135,12 @@ function barras(etapa) {
 }
 
 function avancar() {
-    var cnpj = document.getElementById("input_cnpj").value;
+    var cnpj = somenteNumeros(document.getElementById("input_cnpj").value);
     var razao = document.getElementById("input_razao").value.trim();
     var nomeFantasia = document.getElementById("input_nomefantasia").value.trim();
     var email = document.getElementById("input_email").value.trim();
     var senha = document.getElementById("input_senha").value;
-    var telefone = document.getElementById("input_telefone").value;
+    var telefone = somenteNumeros(document.getElementById("input_telefone").value);
 
     limparErros(["input_cnpj", "input_razao", "input_nomefantasia", "input_email", "input_senha", "input_telefone"]);
     mostrarMensagem("");
@@ -157,7 +157,7 @@ function avancar() {
     }
 
     if (!/^[0-9]{14}$/.test(cnpj)) {
-        mostrarErroCampo("input_cnpj", "O CNPJ deve conter exatamente 14 dígitos e apenas números.");
+        mostrarErroCampo("input_cnpj", "O CNPJ deve conter exatamente 14 dígitos.");
         return false;
     }
 
@@ -172,7 +172,7 @@ function avancar() {
     }
 
     if (!/^[0-9]{10,11}$/.test(telefone)) {
-        mostrarErroCampo("input_telefone", "O telefone da empresa deve conter apenas números: 10 ou 11 dígitos com DDD.");
+        mostrarErroCampo("input_telefone", "O telefone da empresa deve ter DDD + número (10 ou 11 dígitos).");
         return false;
     }
 
@@ -291,14 +291,14 @@ function finalizar() {
 
     // Reunir os dados das três etapas
     var dadosCadastro = {
-        cnpjServer: document.getElementById("input_cnpj").value,
+        cnpjServer: somenteNumeros(document.getElementById("input_cnpj").value),
         razaoServer: document.getElementById("input_razao").value.trim(),
         nomeFantasiaServer: document.getElementById("input_nomefantasia").value.trim(),
         emailEmpresaServer: document.getElementById("input_email").value.trim(),
         senhaEmpresaServer: document.getElementById("input_senha").value,
-        telefoneEmpresaServer: document.getElementById("input_telefone").value,
+        telefoneEmpresaServer: somenteNumeros(document.getElementById("input_telefone").value),
 
-        cepServer: document.getElementById("input_cep").value,
+        cepServer: somenteNumeros(document.getElementById("input_cep").value),
         logradouroServer: document.getElementById("input_logradouro").value.trim(),
         numeroServer: document.getElementById("input_numero").value.trim(),
         complementoServer: document.getElementById("input_complemento")
@@ -355,3 +355,134 @@ for (var i = 0; i < camposCadastro.length; i++) {
         limparErroCampo(this.id);
     });
 }
+
+
+// ===== Máscaras =====
+
+function somenteNumeros(valor) {
+    return valor.replace(/\D/g, "");
+}
+
+function mascaraCnpj(valor) {
+    return somenteNumeros(valor).slice(0, 14)
+        .replace(/^(\d{2})(\d)/, "$1.$2")
+        .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+        .replace(/\.(\d{3})(\d)/, ".$1/$2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+function mascaraCpf(valor) {
+    return somenteNumeros(valor).slice(0, 11)
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
+function mascaraCep(valor) {
+    return somenteNumeros(valor).slice(0, 8)
+        .replace(/(\d{5})(\d)/, "$1-$2");
+}
+
+// (00) 0000-0000 para fixo e (00) 00000-0000 para celular
+function mascaraTelefone(valor) {
+    var numeros = somenteNumeros(valor).slice(0, 11);
+
+    if (numeros.length <= 2) {
+        return numeros.replace(/^(\d+)/, "($1");
+    }
+    if (numeros.length <= 10) {
+        return numeros.replace(/^(\d{2})(\d{0,4})(\d{0,4})$/, function (_, ddd, parte1, parte2) {
+            return "(" + ddd + ") " + parte1 + (parte2 ? "-" + parte2 : "");
+        });
+    }
+    return numeros.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+}
+
+function aplicarMascara(idCampo, mascara) {
+    var campo = document.getElementById(idCampo);
+    if (!campo) {
+        return;
+    }
+
+    campo.addEventListener("input", function (evento) {
+        // ao apagar, não reformatamos; senão o "-" ou ")" voltaria e o backspace pareceria travado
+        if (evento.inputType && evento.inputType.indexOf("delete") === 0) {
+            return;
+        }
+        campo.value = mascara(campo.value);
+    });
+}
+
+aplicarMascara("input_cnpj", mascaraCnpj);
+aplicarMascara("input_telefone", mascaraTelefone);
+aplicarMascara("input_cep", mascaraCep);
+aplicarMascara("input_cpf", mascaraCpf);
+aplicarMascara("input_telefoneresponsavel", mascaraTelefone);
+
+
+// ===== Busca de endereço pelo CEP (ViaCEP) =====
+
+var ultimoCepBuscado = "";
+
+function preencherEndereco(endereco) {
+    var campos = {
+        input_logradouro: endereco.logradouro,
+        input_bairro: endereco.bairro,
+        input_cidade: endereco.localidade
+    };
+
+    for (var id in campos) {
+        if (campos[id]) {
+            document.getElementById(id).value = campos[id];
+            limparErroCampo(id);
+        }
+    }
+
+    // alguns CEPs (cidades pequenas) não têm logradouro, então o foco vai para o primeiro campo vazio
+    var proximoCampo = !endereco.logradouro ? "input_logradouro" : "input_numero";
+    document.getElementById(proximoCampo).focus();
+}
+
+function buscarCep(cep) {
+    var campoCep = document.getElementById("input_cep");
+    ultimoCepBuscado = cep;
+    campoCep.setAttribute("aria-busy", "true");
+
+    fetch("https://viacep.com.br/ws/" + cep + "/json/")
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("CEP inválido.");
+            }
+            return resposta.json();
+        })
+        .then(function (endereco) {
+            // ignora a resposta se o usuário já trocou o CEP enquanto esperava
+            if (cep !== ultimoCepBuscado) {
+                return;
+            }
+            if (endereco.erro) {
+                mostrarErroCampo("input_cep", "CEP não encontrado. Confira o número ou preencha o endereço manualmente.");
+                return;
+            }
+            preencherEndereco(endereco);
+        })
+        .catch(function (erro) {
+            console.error("Erro ao consultar o CEP:", erro);
+            if (cep === ultimoCepBuscado) {
+                mostrarErroCampo("input_cep", "Não foi possível consultar o CEP agora. Preencha o endereço manualmente.");
+            }
+        })
+        .finally(function () {
+            campoCep.removeAttribute("aria-busy");
+        });
+}
+
+document.getElementById("input_cep").addEventListener("input", function () {
+    var cep = somenteNumeros(this.value);
+
+    if (cep.length === 8 && cep !== ultimoCepBuscado) {
+        buscarCep(cep);
+    } else if (cep.length < 8) {
+        ultimoCepBuscado = "";
+    }
+});
