@@ -32,7 +32,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     gap: 40px;
 }
 
-/* A página tem duas seções: a que segue o filtro de período e a de custos, que é sempre o total */
+/* Seções da página: a que segue o filtro de período e as de custos, que são sempre o total */
 .secao {
     display: flex;
     flex-direction: column;
@@ -46,33 +46,16 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 }
 
 .secao-titulo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--azul);
-}
-
-.secao-titulo i {
-    font-size: 26rem;
-}
-
-.secao-titulo h2 {
     margin: 0;
     font-size: 24rem;
     font-weight: 500;
+    color: var(--azul);
 }
 
 .secao-nota {
     margin: 0;
     font-size: 14rem;
     color: #7b8194;
-}
-
-.secao-subtitulo {
-    margin: 20px 0 0;
-    font-size: 18rem;
-    font-weight: 500;
-    color: var(--azul);
 }
 
 /* Período a que o número ou gráfico se refere, ao lado do título dele */
