@@ -1,3 +1,11 @@
+const paginaAtual = window.location.pathname.split("/").pop();
+const ehAdm = sessionStorage.ADM === "1";
+const veComercial = sessionStorage.CARGO_USUARIO === "Analista Financeiro";
+
+if ((paginaAtual === "comercial.html" && !veComercial) || ((paginaAtual === "arquivos.html" || paginaAtual === "funcionarios.html") && !ehAdm)) {
+    window.location.replace("dashboard.html");
+}
+
 setarTema(false)
 document.body.insertAdjacentHTML("beforeend", `
     <div class="modal-config-fundo" id="modalConfig" onclick="fecharModalConfig()">
@@ -86,22 +94,22 @@ sidebar.innerHTML = `
                 <a href="veiculos.html" id="linkVeiculo" class="link">
                     <i class="fa-solid fa-truck"></i> Veículos
                 </a>
-                   <a href="comercial.html" id="linkFinancas" class="link">
+                ${veComercial ? `<a href="comercial.html" id="linkFinancas" class="link">
                     <i class="fa-solid fa-wallet"></i> Comercial
-                </a>
-                <a href="funcionarios.html"  id="linkMoto"class="link">
+                </a>` : ""}
+                ${ehAdm ? `<a href="funcionarios.html"  id="linkMoto"class="link">
                     <i class="fa-solid fa-user"></i> Funcionários
-                </a>
-             
+                </a>` : ""}
+                ${ehAdm ? `<a href="arquivos.html" id="linkArquivos" class="link">
+                    <i class="fa-solid fa-folder-open"></i> Arquivos
+                </a>` : ""}
+
             </div>
 `;
 
 userNav.innerHTML = `
  <button  onclick="window.location.href='config.html'" href="" class="userButton temaButton "> <i class="fa-solid   fa-gear"></i></button>
                     <a href="" class="buttonSair" onclick="sessionStorage.clear()">Sair</a>`;
-
-const paginaAtual = window.location.pathname.split("/").pop();
-
 
      if (paginaAtual =="config.html") {
                         userNav.querySelector(".temaButton").classList.add("temaButtonAtivo");
@@ -163,5 +171,3 @@ if (!document.getElementById("script-bobia-component")) {
     scriptBobia.src = "js/componentes/bobia.js";
     document.body.appendChild(scriptBobia);
 }
-
-

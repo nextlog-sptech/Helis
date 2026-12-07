@@ -8,7 +8,8 @@ async function buscarPorIdentificador(identificador) {
       u.email,
       u.senha,
       u.empresaId,
-      u.cargo
+      u.cargo,
+      u.isAdmin
     FROM usuario AS u
     LEFT JOIN empresa AS e ON e.idEmpresa = u.empresaId
     WHERE LOWER(u.email) = ? OR e.cnpj = ?
@@ -16,6 +17,7 @@ async function buscarPorIdentificador(identificador) {
   `;
 
   const usuarios = await database.executar(instrucao, [identificador, identificador]);
+  console.log(usuarios[0])
   return usuarios[0] || null;
 }
 

@@ -50,7 +50,8 @@ async function login(req, res) {
         nome: usuario.nome,
         email: usuario.email,
         empresaId: usuario.empresaId,
-        cargo: usuario.cargo
+        cargo: usuario.cargo,
+        adm : usuario.isAdmin
       }
     });
   } catch (erro) {

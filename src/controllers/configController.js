@@ -1,4 +1,5 @@
 var configModel = require("../models/configModel");
+var bcrypt = require("bcrypt");
 
 async function buscarUsuario(req, res) {
     try {
@@ -60,15 +61,18 @@ async function buscarSlack(req, res) {
 async function atualizarUsuario(req, res) {
     const idUsuario = req.params.idUsuario;
     let dados = req.body;
+    let senhaHash;
     try {
         if (dados.senha) {
-            const certa = await configModel.verificarSenha(idUsuario, dados.senhaAtual);
-            if (certa[0].total == 0) {
+            const atual = await configModel.buscarSenha(idUsuario);
+            const certa = await bcrypt.compare(dados.senhaAtual, atual[0].senha);
+            if (!certa) {
                 res.status(400).json({ mensagem: "Senha atual incorreta." });
                 return;
             }
+            senhaHash = await bcrypt.hash(dados.senha, 10);
         }
-        await configModel.atualizarUsuario(idUsuario, dados.nome, dados.email, dados.telefone, dados.senha);
+        await configModel.atualizarUsuario(idUsuario, dados.nome, dados.email, dados.telefone, senhaHash);
         res.status(200).json({ sucesso: true });
     } catch (err) {
         console.log(err);
