@@ -4,6 +4,15 @@ var funcionarios = [];
 
 var indiceEdicao = -1;
 
+// quem está logado não se exclui por aqui: a exclusão da própria conta fica na tela de configurações
+var idUsuarioLogado = Number(sessionStorage.getItem('ID_USUARIO'));
+
+// quando a empresa só tem um administrador, guarda o id dele: não pode ser excluído nem rebaixado
+var idUnicoAdmin = null;
+
+// o responsável pela empresa é cadastrado sem cargo; na edição dele o cargo pode ficar vazio
+var edicaoSemCargo = false;
+
 function obterEmpresaId() {
     var empresaId = sessionStorage.getItem('EMPRESA_ID');
 
@@ -43,6 +52,44 @@ async function requisicaoAPI(url, opcoes) {
     return dados;
 }
 
+function somenteNumeros(valor) {
+    return String(valor == null ? '' : valor).replace(/\D/g, '');
+}
+
+function mascaraCpf(valor) {
+    return somenteNumeros(valor).slice(0, 11)
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+
+// (00) 0000-0000 para fixo e (00) 00000-0000 para celular
+function mascaraTelefone(valor) {
+    var numeros = somenteNumeros(valor).slice(0, 11);
+
+    if (numeros.length <= 2) {
+        return numeros.replace(/^(\d+)/, '($1');
+    }
+    if (numeros.length <= 10) {
+        return numeros.replace(/^(\d{2})(\d{0,4})(\d{0,4})$/, function (_, ddd, parte1, parte2) {
+            return '(' + ddd + ') ' + parte1 + (parte2 ? '-' + parte2 : '');
+        });
+    }
+    return numeros.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+}
+
+function aplicarMascara(idCampo, mascara) {
+    var campo = document.getElementById(idCampo);
+
+    campo.addEventListener('input', function (evento) {
+        // ao apagar não reformata, senão o "-" ou ")" voltaria e o backspace pareceria travado
+        if (evento.inputType && evento.inputType.indexOf('delete') === 0) {
+            return;
+        }
+        campo.value = mascara(campo.value);
+    });
+}
+
 function escapar(texto) {
     var elemento = document.createElement('div');
     elemento.textContent = texto == null ? '' : String(texto);
@@ -75,15 +122,22 @@ async function listarFuncionarios() {
     ? dados
     : (dados.funcionarios || []);
 
+    var administradores = funcionarios.filter(function (item) {
+        return item.isAdmin === 1 || item.isAdmin === true;
+    });
+    idUnicoAdmin = administradores.length === 1 ? Number(administradores[0].idUsuario) : null;
+
     var quantidadeEncontrada = 0;
 
     for (var i = 0; i < funcionarios.length; i++) {
         var funcionario = funcionarios[i];
 
+        // o CPF entra com e sem pontuação, para a busca achar dos dois jeitos
         var texto = (
             funcionario.nome + ' ' +
             funcionario.email + ' ' +
-            (funcionario.cpf || '')
+            (funcionario.cpf || '') + ' ' +
+            mascaraCpf(funcionario.cpf)
         ).toLowerCase();
 
         if (
@@ -94,8 +148,8 @@ async function listarFuncionarios() {
                 <tr>
                     <td>${escapar(funcionario.nome)}</td>
                     <td>${escapar(funcionario.email)}</td>
-                    <td>${escapar(funcionario.cargo)}</td>
-                    <td>${escapar(funcionario.telefone)}</td>
+                    <td>${escapar(funcionario.cargo || 'Responsável')}</td>
+                    <td>${escapar(mascaraTelefone(funcionario.telefone))}</td>
                     <td>
                         <div class="acoes-tabela">
                             <button
@@ -107,14 +161,14 @@ async function listarFuncionarios() {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
 
-                            <button
+                            ${Number(funcionario.idUsuario) === idUnicoAdmin || Number(funcionario.idUsuario) === idUsuarioLogado ? '' : `<button
                                 type="button"
                                 class="btn-excluir"
                                 onclick="excluirFuncionario(${Number(funcionario.idUsuario)})"
                                 title="Excluir funcionário"
                             >
                                 <i class="fa-solid fa-trash"></i>
-                            </button>
+                            </button>`}
                         </div>
                     </td>
                 </tr>
@@ -158,6 +212,16 @@ function abrirFormulario(idUsuario) {
     document.getElementById('titulo-formulario').textContent =
         idUsuario === -1 ? 'Novo funcionário' : 'Editar funcionário';
 
+    var opcaoSemCargo = document.querySelector('#cargo-funcionario option[value=""]');
+
+    edicaoSemCargo = false;
+    opcaoSemCargo.textContent = 'Selecione um cargo';
+
+    var campoAdmin = document.getElementById('isAdmin');
+
+    campoAdmin.disabled = false;
+    campoAdmin.parentElement.title = '';
+
 
    var campoSenhaContainer = campoSenha.parentElement;
 
@@ -184,10 +248,20 @@ function abrirFormulario(idUsuario) {
 
         document.getElementById('nome').value = funcionario.nome || '';
         document.getElementById('email').value = funcionario.email || '';
-        document.getElementById('cpf').value = funcionario.cpf || '';
-        document.getElementById('telefone').value = funcionario.telefone || '';
+        document.getElementById('cpf').value = mascaraCpf(funcionario.cpf);
+        document.getElementById('telefone').value = mascaraTelefone(funcionario.telefone);
         document.getElementById('cargo-funcionario').value = funcionario.cargo || '';
-        document.getElementById('isAdmin').checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
+
+        if (!funcionario.cargo) {
+            edicaoSemCargo = true;
+            opcaoSemCargo.textContent = 'Responsável (sem cargo)';
+        }
+        campoAdmin.checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
+
+        if (Number(idUsuario) === idUnicoAdmin) {
+            campoAdmin.disabled = true;
+            campoAdmin.parentElement.title = 'Único administrador da empresa: torne outro funcionário administrador antes de remover este acesso.';
+        }
     }
 
     formulario.hidden = false;
@@ -241,12 +315,17 @@ async function salvarFuncionario(evento) {
         formularioValido = false;
     }
 
+    var digitosTelefone = somenteNumeros(funcionario.telefone).length;
+
     if (!funcionario.telefone) {
         mostrarErroCampo('telefone', 'Preencha o telefone.');
         formularioValido = false;
+    } else if (digitosTelefone !== 10 && digitosTelefone !== 11) {
+        mostrarErroCampo('telefone', 'Telefone inválido. Informe DDD + número.');
+        formularioValido = false;
     }
 
-    if (!funcionario.cargo) {
+    if (!funcionario.cargo && !edicaoSemCargo) {
         mostrarErroCampo('cargo-funcionario', 'Selecione o cargo.');
         formularioValido = false;
     }
@@ -254,8 +333,8 @@ async function salvarFuncionario(evento) {
     if (!estaEditando) {
         var senha = document.getElementById('senha').value;
 
-        if (senha.length < 8) {
-            mostrarErroCampo('senha', 'A senha deve possuir pelo menos 8 caracteres.');
+        if (senha.length < 6) {
+            mostrarErroCampo('senha', 'A senha deve possuir pelo menos 6 caracteres.');
             formularioValido = false;
         }
 
@@ -355,7 +434,8 @@ async function excluirFuncionario(indice) {
 
         var resposta = await requisicaoAPI(
             API_FUNCIONARIOS + '/' + indice +
-            '?empresaId=' + empresaId,
+            '?empresaId=' + empresaId +
+            '&solicitanteId=' + idUsuarioLogado,
             {
                 method: 'DELETE'
             }
@@ -388,5 +468,7 @@ document.getElementById('form-funcionario').addEventListener(
     salvarFuncionario
 );
 
+aplicarMascara('cpf', mascaraCpf);
+aplicarMascara('telefone', mascaraTelefone);
 
 listarFuncionarios();

@@ -20,6 +20,34 @@ function empresaValida(empresaId) {
         Number(empresaId) > 0;
 }
 
+// Responde o erro e devolve true quando o CPF já é de outro funcionário
+async function cpfJaCadastrado(res, cpf, idIgnorar) {
+    try {
+        var resultadoCpf = await funcionarioModel.buscarCpf(cpf, idIgnorar);
+
+        if (resultadoCpf.length > 0) {
+            enviarErro(res, 409, "Este CPF já está cadastrado!");
+            return true;
+        }
+        return false;
+    } catch (erro) {
+        console.log(erro);
+        console.log("\nHouve um erro ao verificar o CPF! Erro: ", erro.sqlMessage || erro.message);
+        enviarErro(res, 500, "Erro no servidor MySQL");
+        return true;
+    }
+}
+
+// O único administrador da empresa não pode ser excluído nem perder o acesso de administrador
+async function ehUnicoAdmin(usuario, empresaId) {
+    if (!usuario.isAdmin) {
+        return false;
+    }
+
+    var resultadoAdmins = await funcionarioModel.contarAdmins(empresaId);
+    return Number(resultadoAdmins[0].total) <= 1;
+}
+
 async function listar(req, res) {
     var empresaId = req.query.empresaId;
 
@@ -61,8 +89,8 @@ async function cadastrar(req, res) {
         return enviarErro(res, 400, "Nome inválido! Mínimo de 3 caracteres.");
     } else if (!email || !email.includes("@") || !email.includes(".")) {
         return enviarErro(res, 400, "E-mail inválido!");
-    } else if (!senha || typeof senha !== "string" || senha.length < 8) {
-    return enviarErro(res, 400, "A senha deve possuir pelo menos 8 caracteres.");
+    } else if (!senha || typeof senha !== "string" || senha.length < 6) {
+    return enviarErro(res, 400, "A senha deve possuir pelo menos 6 caracteres.");
     }else if (!cpf || cpf.replace(/\D/g, '').length !== 11) {
     return enviarErro(res, 400, "CPF inválido!");
     } else if (!telefone || (telefoneLimpo.length !== 10 && telefoneLimpo.length !== 11)) {
@@ -75,12 +103,14 @@ async function cadastrar(req, res) {
         var funcionario = {
             nome: nome.trim(),
             email: email.trim().toLowerCase(),
-            cpf: cpf.trim(),
+            cpf: cpf.replace(/\D/g, ''),
             telefone: telefoneLimpo,
             cargo: cargo.trim(),
             isAdmin: isAdmin === true,
             senha: senha
         };
+
+        if (await cpfJaCadastrado(res, funcionario.cpf)) return;
 
         funcionarioModel.buscarEmail(funcionario.email)
             .then(
@@ -139,7 +169,7 @@ async function editar(req, res) {
     return enviarErro(res, 400, "CPF inválido!");
     }else if (!telefone || (telefoneLimpo.length !== 10 && telefoneLimpo.length !== 11)) {
         return enviarErro(res, 400, "Telefone inválido! Insira DDD + número.");
-    } else if (!cargo || !cargosPermitidos.includes(cargo.trim())) {
+    } else if (cargo && !cargosPermitidos.includes(cargo.trim())) {
         return enviarErro(res, 400, "Cargo inválido!.");
     } else if (!empresaValida(empresaId)){
         return enviarErro(res, 400, "ID da empresa inválido!");
@@ -147,11 +177,13 @@ async function editar(req, res) {
         var funcionario = {
             nome: nome.trim(),
             email: email.trim().toLowerCase(),
-            cpf: cpf.trim(),
+            cpf: cpf.replace(/\D/g, ''),
             telefone: telefoneLimpo,
-            cargo: cargo.trim(),
+            cargo: cargo ? cargo.trim() : null,
             isAdmin: isAdmin === true
         };
+
+        if (await cpfJaCadastrado(res, funcionario.cpf, idUsuario)) return;
 
         funcionarioModel.buscarEmail(funcionario.email, idUsuario)
             .then(
@@ -161,9 +193,14 @@ async function editar(req, res) {
                     } else {
                         funcionarioModel.buscarPorId(idUsuario, empresaId)
                             .then(
-                                function (resultadoFuncionario) {
+                                async function (resultadoFuncionario) {
                                     if (resultadoFuncionario.length == 0) {
                                         return enviarErro(res, 404, "Funcionário não encontrado!");
+                                    } else if (!funcionario.isAdmin && await ehUnicoAdmin(resultadoFuncionario[0], empresaId)) {
+                                        return enviarErro(res, 400, "Este é o único administrador da empresa. Torne outro funcionário administrador antes de remover o acesso dele.");
+                                    } else if (!funcionario.cargo && resultadoFuncionario[0].cargo) {
+                                        // só o responsável, que já não tem cargo, pode continuar sem
+                                        return enviarErro(res, 400, "Selecione um cargo válido para o funcionário!");
                                     } else {
                                         funcionarioModel.editar(idUsuario, funcionario, empresaId)
                                             .then(
@@ -206,15 +243,27 @@ async function editar(req, res) {
 async function excluir(req, res) {
     var idUsuario = req.params.id;
     var empresaId = req.query.empresaId;
+    var solicitanteId = req.query.solicitanteId;
 
     if (!idUsuario || isNaN(idUsuario) || Number(idUsuario) <= 0) {
         return enviarErro(res, 400, "ID do funcionário inválido!");
     } else if (!empresaValida(empresaId)) {
         return enviarErro(res, 400, "ID da empresa inválido!");
+    } else if (solicitanteId && Number(solicitanteId) === Number(idUsuario)) {
+        // a própria conta é excluída pela tela de configurações, que encerra a sessão
+        return enviarErro(res, 400, "Você não pode excluir a própria conta por aqui. Use a tela de configurações.");
     } else {
-        funcionarioModel.excluir(idUsuario, empresaId)
+        funcionarioModel.buscarPorId(idUsuario, empresaId)
             .then(
-                function (resultadoExcluir) {
+                async function (resultadoFuncionario) {
+                    if (resultadoFuncionario.length == 0) {
+                        return enviarErro(res, 404, "Funcionário não encontrado!");
+                    } else if (await ehUnicoAdmin(resultadoFuncionario[0], empresaId)) {
+                        return enviarErro(res, 400, "Este é o único administrador da empresa e não pode ser excluído.");
+                    }
+
+                    var resultadoExcluir = await funcionarioModel.excluir(idUsuario, empresaId);
+
                     if (resultadoExcluir.affectedRows == 0) {
                         return enviarErro(res, 404, "Funcionário não encontrado!");
                     } else {
