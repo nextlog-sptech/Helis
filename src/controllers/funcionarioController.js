@@ -243,11 +243,15 @@ async function editar(req, res) {
 async function excluir(req, res) {
     var idUsuario = req.params.id;
     var empresaId = req.query.empresaId;
+    var solicitanteId = req.query.solicitanteId;
 
     if (!idUsuario || isNaN(idUsuario) || Number(idUsuario) <= 0) {
         return enviarErro(res, 400, "ID do funcionário inválido!");
     } else if (!empresaValida(empresaId)) {
         return enviarErro(res, 400, "ID da empresa inválido!");
+    } else if (solicitanteId && Number(solicitanteId) === Number(idUsuario)) {
+        // a própria conta é excluída pela tela de configurações, que encerra a sessão
+        return enviarErro(res, 400, "Você não pode excluir a própria conta por aqui. Use a tela de configurações.");
     } else {
         funcionarioModel.buscarPorId(idUsuario, empresaId)
             .then(

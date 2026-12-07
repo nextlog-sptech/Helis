@@ -4,6 +4,9 @@ var funcionarios = [];
 
 var indiceEdicao = -1;
 
+// quem está logado não se exclui por aqui: a exclusão da própria conta fica na tela de configurações
+var idUsuarioLogado = Number(sessionStorage.getItem('ID_USUARIO'));
+
 // quando a empresa só tem um administrador, guarda o id dele: não pode ser excluído nem rebaixado
 var idUnicoAdmin = null;
 
@@ -158,7 +161,7 @@ async function listarFuncionarios() {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
 
-                            ${Number(funcionario.idUsuario) === idUnicoAdmin ? '' : `<button
+                            ${Number(funcionario.idUsuario) === idUnicoAdmin || Number(funcionario.idUsuario) === idUsuarioLogado ? '' : `<button
                                 type="button"
                                 class="btn-excluir"
                                 onclick="excluirFuncionario(${Number(funcionario.idUsuario)})"
@@ -431,7 +434,8 @@ async function excluirFuncionario(indice) {
 
         var resposta = await requisicaoAPI(
             API_FUNCIONARIOS + '/' + indice +
-            '?empresaId=' + empresaId,
+            '?empresaId=' + empresaId +
+            '&solicitanteId=' + idUsuarioLogado,
             {
                 method: 'DELETE'
             }
