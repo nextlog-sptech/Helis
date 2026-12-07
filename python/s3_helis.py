@@ -11,7 +11,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 # Nome do bucket é único no mundo inteiro, então coloquem algo do grupo (ex: helis-arquivos-grupo3)
-BUCKET = os.getenv("S3_BUCKET", "helis-arquivos")
+BUCKET = os.getenv("S3_BUCKET", "pi-20262")
 REGIAO = os.getenv("AWS_REGION", "us-east-1")
 PASTA_NO_BUCKET = "uploads"
 
