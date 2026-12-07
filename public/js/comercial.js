@@ -19,6 +19,8 @@ let anoSelecionado = anoAtual;
 let mesSelecionado = null;
 // anos em que a empresa tem frete, do mais antigo para o mais recente
 let anosComFrete = [anoAtual];
+// ano em que a página abre (o mais recente com frete); é para onde o "Limpar filtros" volta
+let anoInicial = anoAtual;
 
 function anoParaUrl() {
     return anoSelecionado || TODOS;
@@ -448,6 +450,14 @@ function filtrarPeriodo() {
     }
 }
 
+// Volta o período para como a página abre: ano mais recente, ano inteiro
+function limparFiltrosPeriodo(evento) {
+    evento.preventDefault();
+    document.getElementById('selectAno').value = anoInicial;
+    document.getElementById('selectMes').value = TODOS;
+    filtrarPeriodo();
+}
+
 // Preenche o filtro só com os anos em que a empresa tem frete
 function carregarAnos() {
     const select = document.getElementById('selectAno');
@@ -469,7 +479,8 @@ function carregarAnos() {
 
             preencherSelect('selectAno', anos);
             anosComFrete = anos.slice().sort();
-            anoSelecionado = anos[0];
+            anoInicial = anos[0];
+            anoSelecionado = anoInicial;
             select.value = anoSelecionado;
         });
 }
@@ -609,6 +620,7 @@ function limparFiltrosVeiculo(evento) {
 
 if (empresaId) {
     document.getElementById('btnFiltrarMes').addEventListener('click', filtrarPeriodo);
+    document.getElementById('limparPeriodo').addEventListener('click', limparFiltrosPeriodo);
     document.getElementById('btnFiltrarVeiculos').addEventListener('click', filtrarVeiculos);
     document.getElementById('limparFiltros').addEventListener('click', limparFiltrosVeiculo);
 
