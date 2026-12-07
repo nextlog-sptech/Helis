@@ -85,7 +85,7 @@ function buscarPorId(idUsuario, empresaId) {
     console.log("ACESSEI O FUNCIONARIOS MODEL - buscarPorId");
 
     var instrucaoSql = `
-        SELECT idUsuario
+        SELECT idUsuario, cargo, isAdmin
         FROM usuario
         WHERE idUsuario = ?
         AND empresaId = ?;

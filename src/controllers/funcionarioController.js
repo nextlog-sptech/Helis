@@ -159,7 +159,7 @@ async function editar(req, res) {
     return enviarErro(res, 400, "CPF inválido!");
     }else if (!telefone || (telefoneLimpo.length !== 10 && telefoneLimpo.length !== 11)) {
         return enviarErro(res, 400, "Telefone inválido! Insira DDD + número.");
-    } else if (!cargo || !cargosPermitidos.includes(cargo.trim())) {
+    } else if (cargo && !cargosPermitidos.includes(cargo.trim())) {
         return enviarErro(res, 400, "Cargo inválido!.");
     } else if (!empresaValida(empresaId)){
         return enviarErro(res, 400, "ID da empresa inválido!");
@@ -169,7 +169,7 @@ async function editar(req, res) {
             email: email.trim().toLowerCase(),
             cpf: cpf.replace(/\D/g, ''),
             telefone: telefoneLimpo,
-            cargo: cargo.trim(),
+            cargo: cargo ? cargo.trim() : null,
             isAdmin: isAdmin === true
         };
 
@@ -186,6 +186,9 @@ async function editar(req, res) {
                                 function (resultadoFuncionario) {
                                     if (resultadoFuncionario.length == 0) {
                                         return enviarErro(res, 404, "Funcionário não encontrado!");
+                                    } else if (!funcionario.cargo && resultadoFuncionario[0].cargo) {
+                                        // só o responsável, que já não tem cargo, pode continuar sem
+                                        return enviarErro(res, 400, "Selecione um cargo válido para o funcionário!");
                                     } else {
                                         funcionarioModel.editar(idUsuario, funcionario, empresaId)
                                             .then(

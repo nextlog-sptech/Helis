@@ -4,6 +4,9 @@ var funcionarios = [];
 
 var indiceEdicao = -1;
 
+// o responsável pela empresa é cadastrado sem cargo; na edição dele o cargo pode ficar vazio
+var edicaoSemCargo = false;
+
 function obterEmpresaId() {
     var empresaId = sessionStorage.getItem('EMPRESA_ID');
 
@@ -134,7 +137,7 @@ async function listarFuncionarios() {
                 <tr>
                     <td>${escapar(funcionario.nome)}</td>
                     <td>${escapar(funcionario.email)}</td>
-                    <td>${escapar(funcionario.cargo)}</td>
+                    <td>${escapar(funcionario.cargo || 'Responsável')}</td>
                     <td>${escapar(mascaraTelefone(funcionario.telefone))}</td>
                     <td>
                         <div class="acoes-tabela">
@@ -198,6 +201,11 @@ function abrirFormulario(idUsuario) {
     document.getElementById('titulo-formulario').textContent =
         idUsuario === -1 ? 'Novo funcionário' : 'Editar funcionário';
 
+    var opcaoSemCargo = document.querySelector('#cargo-funcionario option[value=""]');
+
+    edicaoSemCargo = false;
+    opcaoSemCargo.textContent = 'Selecione um cargo';
+
 
    var campoSenhaContainer = campoSenha.parentElement;
 
@@ -227,6 +235,11 @@ function abrirFormulario(idUsuario) {
         document.getElementById('cpf').value = mascaraCpf(funcionario.cpf);
         document.getElementById('telefone').value = mascaraTelefone(funcionario.telefone);
         document.getElementById('cargo-funcionario').value = funcionario.cargo || '';
+
+        if (!funcionario.cargo) {
+            edicaoSemCargo = true;
+            opcaoSemCargo.textContent = 'Responsável (sem cargo)';
+        }
         document.getElementById('isAdmin').checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
     }
 
@@ -291,7 +304,7 @@ async function salvarFuncionario(evento) {
         formularioValido = false;
     }
 
-    if (!funcionario.cargo) {
+    if (!funcionario.cargo && !edicaoSemCargo) {
         mostrarErroCampo('cargo-funcionario', 'Selecione o cargo.');
         formularioValido = false;
     }
