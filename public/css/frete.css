@@ -21,6 +21,9 @@ h2 { color: var(--azulEscuro); font-size: 24rem; margin-bottom: 20px; }
 .formulario .selects { margin-bottom: 20px; }
 .formulario p { margin: 12px 0; line-height: 1.7; }
 .sem-resultado { padding: 20px 0; }
+.paginacao { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 20px; }
+.paginacao button:disabled { opacity: .4; cursor: default; }
+.paginacao[hidden] { display: none; }
 .main-posLogin { min-width: 0; }
 @media(max-width: 1100px) { .sidebar { width: 230px; flex-shrink: 0; } .sidebar .links .link { font-size: 18rem; } }
 @media(max-width: 700px) { main { flex-direction: column; } .sidebar { width: 100%; height: auto; position: static; } .sidebar .links { flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .sidebar .links .link { height: 40px; font-size: 14rem; padding-inline: 10px; } .sidebar .links .link i { font-size: 16px; } main .main-posLogin .topo .titulo { font-size: 28rem; } main .main-posLogin .topo .user { gap: 6px; } main .main-posLogin .topo .user .userButton { width: 32px; height: 32px; } main .main-posLogin .topo .user .buttonSair { width: 65px; font-size: 16rem; } .filtros, .lista, .formulario { padding: 16px; } }

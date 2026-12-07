@@ -139,10 +139,9 @@ function avancar() {
     var razao = document.getElementById("input_razao").value.trim();
     var nomeFantasia = document.getElementById("input_nomefantasia").value.trim();
     var email = document.getElementById("input_email").value.trim();
-    var senha = document.getElementById("input_senha").value;
     var telefone = somenteNumeros(document.getElementById("input_telefone").value);
 
-    limparErros(["input_cnpj", "input_razao", "input_nomefantasia", "input_email", "input_senha", "input_telefone"]);
+    limparErros(["input_cnpj", "input_razao", "input_nomefantasia", "input_email", "input_telefone"]);
     mostrarMensagem("");
 
     if (!validarCamposObrigatorios([
@@ -150,7 +149,6 @@ function avancar() {
         ["input_razao", "Informe a razão social da empresa."],
         ["input_nomefantasia", "Informe o nome fantasia da empresa."],
         ["input_email", "Informe o e-mail da empresa."],
-        ["input_senha", "Informe a senha da empresa."],
         ["input_telefone", "Informe o telefone da empresa."]
     ])) {
         return false;
@@ -163,11 +161,6 @@ function avancar() {
 
     if (!email.includes("@") || !email.includes(".")) {
         mostrarErroCampo("input_email", "Insira um e-mail válido para a empresa (ex: empresa@dominio.com).");
-        return false;
-    }
-
-    if (!senhaValida(senha)) {
-        mostrarErroCampo("input_senha", "A senha da empresa deve ter ao menos 6 caracteres, incluindo letras maiúsculas e minúsculas, um número e um caractere especial.");
         return false;
     }
 
@@ -295,7 +288,6 @@ function finalizar() {
         razaoServer: document.getElementById("input_razao").value.trim(),
         nomeFantasiaServer: document.getElementById("input_nomefantasia").value.trim(),
         emailEmpresaServer: document.getElementById("input_email").value.trim(),
-        senhaEmpresaServer: document.getElementById("input_senha").value,
         telefoneEmpresaServer: somenteNumeros(document.getElementById("input_telefone").value),
 
         cepServer: somenteNumeros(document.getElementById("input_cep").value),

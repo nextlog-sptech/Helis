@@ -52,12 +52,14 @@ function buscarFretesPorFaixa(empresaId, ano) {
 
 function buscarReceitaPorCliente(empresaId, ano) {
     var instrucaoSql = `
-        SELECT MONTH(f.dataFrete) AS mes, d.nome, COALESCE(SUM(f.valorFrete), 0) AS receita
+        SELECT MONTH(f.dataFrete) AS mes,
+               CONCAT('Cliente ', d.idDestinatario, ' - ', d.cidade, '/', d.uf) AS nome,
+               COALESCE(SUM(f.valorFrete), 0) AS receita
         FROM frete AS f
         JOIN destinatario AS d ON d.idDestinatario = f.destinatarioId
         WHERE f.idEmpresa = ?
           AND YEAR(f.dataFrete) = ?
-        GROUP BY mes, d.idDestinatario, d.nome
+        GROUP BY mes, d.idDestinatario, d.cidade, d.uf
         ORDER BY mes, receita DESC;
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);

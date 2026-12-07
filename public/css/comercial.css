@@ -321,32 +321,13 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     display: flex;
     align-items: center;
     justify-content: end;
-    margin-right:100px;
+    margin-right: 30px;
     gap: 30px;
     span{
       color: var(--laranja);
       font-size: 35rem;
       font-weight:600;
     }
-}
-
- 
-.veiculo-img {
-    width: 160px;
-    height: 110px;
-    overflow: hidden;
-    position: relative;
-    border-radius: 12px;
-}
-
-.veiculo-img img {
-    width: 300px;
-    height: 110px;
-    object-fit: cover;
-    object-position: left;
-    position: absolute;
-    left: 0;
-    top: 10px;
 }
 
 @media (max-width: 1000px) {
@@ -389,7 +370,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     .veiculo {
         flex-wrap: wrap;
         gap: 12px;
-        padding: 16px 0 0 16px;
+        padding: 16px;
     }
 
     .veiculo-nome {
@@ -406,10 +387,5 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     .veiculo-gasto {
         flex: 1 1 100%;
         text-align: left;
-    }
-
-    .veiculo-img {
-        height: 60px;
-        margin-left: auto;
     }
 }

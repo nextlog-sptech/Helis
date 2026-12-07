@@ -1,10 +1,54 @@
 var database = require("../database/config");
 
-function listar(empresaId) {
+var TABELAS_FRETE = `
+        FROM frete AS f
+        JOIN veiculo AS v ON f.veiculoId = v.idVeiculo
+        JOIN destinatario AS d ON f.destinatarioId = d.idDestinatario
+        JOIN empresa AS emp ON f.idEmpresa = emp.idEmpresa
+        JOIN endereco AS e ON emp.enderecoId = e.idEndereco
+`;
+
+// Monta o WHERE com os filtros da tela (busca e período) e os parâmetros na mesma ordem
+function montarFiltros(empresaId, filtros) {
+    var condicoes = ["f.idEmpresa = ?"];
+    var parametros = [empresaId];
+
+    if (filtros.busca) {
+        var termo = "%" + filtros.busca + "%";
+        condicoes.push(`(
+            f.idFrete LIKE ? OR f.docFiscal LIKE ? OR e.cidade LIKE ?
+            OR CONCAT(d.cidade, ' - ', d.uf) LIKE ?
+            OR CONCAT('Cliente ', d.idDestinatario) LIKE ?
+            OR v.placa LIKE ?
+        )`);
+        parametros.push(termo, termo, termo, termo, termo, termo);
+    }
+    if (filtros.inicio) {
+        condicoes.push("f.dataFrete >= ?");
+        parametros.push(filtros.inicio);
+    }
+    if (filtros.fim) {
+        condicoes.push("f.dataFrete <= ?");
+        parametros.push(filtros.fim);
+    }
+
+    return { where: "WHERE " + condicoes.join(" AND "), parametros: parametros };
+}
+
+function contar(empresaId, filtros) {
+    var filtro = montarFiltros(empresaId, filtros);
+    var instrucaoSql = `SELECT COUNT(*) AS total ${TABELAS_FRETE} ${filtro.where};`;
+
+    return database.executar(instrucaoSql, filtro.parametros);
+}
+
+// Devolve só uma página de fretes, para a tela não receber a base inteira de uma vez
+function listar(empresaId, filtros, limite, deslocamento) {
     console.log("ACESSEI O FRETE MODEL - listar");
 
+    var filtro = montarFiltros(empresaId, filtros);
     var instrucaoSql = `
-        SELECT 
+        SELECT
             f.idFrete AS id,
             f.docFiscal AS documento,
             f.dataFrete AS saida,
@@ -14,23 +58,20 @@ function listar(empresaId) {
             f.valorMercadoria AS mercadoria,
             e.cidade AS origem,
             CONCAT(d.cidade, ' - ', d.uf) AS destino,
-            d.nome AS destinatario,
+            CONCAT('Cliente ', d.idDestinatario) AS destinatario,
             v.placa AS placa,
             v.marca AS marca,
             v.tipoVeiculo AS tipoVeiculo,
             v.bau AS bau,
             'Concluído' AS status
-        FROM frete AS f
-        JOIN veiculo AS v ON f.veiculoId = v.idVeiculo
-        JOIN destinatario AS d ON f.destinatarioId = d.idDestinatario
-        JOIN empresa AS emp ON f.idEmpresa = emp.idEmpresa
-        JOIN endereco AS e ON emp.enderecoId = e.idEndereco
-        WHERE f.idEmpresa = ?
-        ORDER BY f.dataFrete DESC;
+        ${TABELAS_FRETE}
+        ${filtro.where}
+        ORDER BY f.dataFrete DESC, f.idFrete DESC
+        LIMIT ? OFFSET ?;
     `;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql, [empresaId]);
+    return database.executar(instrucaoSql, filtro.parametros.concat([limite, deslocamento]));
 }
 
 function listarRecentes(empresaId, limite) {
@@ -42,7 +83,6 @@ function listarRecentes(empresaId, limite) {
             f.idFrete AS id,
             d.cidade AS destinoCidade,
             d.uf AS destinoUf,
-            d.nome AS destinatario,
             CONCAT(v.marca, ' (', v.placa, ')') AS veiculo,
             v.bau AS bau,
             DATE_FORMAT(f.dataFrete, '%d/%m/%Y') AS dataFormatada,
@@ -61,5 +101,6 @@ function listarRecentes(empresaId, limite) {
 
 module.exports = {
     listar,
+    contar,
     listarRecentes
 };
