@@ -405,7 +405,6 @@ function carregarVeiculos() {
 
 function limparFiltrosVeiculo(evento) {
     evento.preventDefault();
-    document.getElementById('selectStatus').selectedIndex = 0;
     document.getElementById('selectMarca').value = '';
     document.getElementById('selectModelo').value = '';
     filtrarVeiculos();
