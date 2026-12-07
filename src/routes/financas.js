@@ -7,6 +7,10 @@ router.get("/kpis/:empresaId", function (req, res) {
     financasController.buscarKpis(req, res);
 });
 
+router.get("/anos/:empresaId", function (req, res) {
+    financasController.buscarAnos(req, res);
+});
+
 router.get("/faturamento-mensal/:empresaId", function (req, res) {
     financasController.buscarFaturamentoMensal(req, res);
 });

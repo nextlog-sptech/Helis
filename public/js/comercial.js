@@ -11,6 +11,8 @@ Chart.defaults.color = '#7b8194';
 
 const empresaId = sessionStorage.EMPRESA_ID;
 const anoAtual = new Date().getFullYear();
+// ano escolhido no filtro; começa no ano mais recente que tem frete
+let anoSelecionado = anoAtual;
 
 const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const faixas = ['Até 5 mil', '5-20 mil', '20-50 mil', 'Acima de 50 mil'];
@@ -19,6 +21,7 @@ let dadosFaixas = null;
 let dadosClientes = null;
 let todosVeiculos = null;
 
+let graficoFaturamento = null;
 let graficoFaixa = null;
 let graficoCliente = null;
 
@@ -105,8 +108,9 @@ const valoresNasBarras = {
 };
 
 function plotarFaturamentoMensal(dados) {
-    const mesAtual = new Date().getMonth() + 1;
-    const labels = meses.slice(0, mesAtual);
+    // no ano corrente mostra só até o mês atual; em anos anteriores, os 12 meses
+    const ultimoMes = anoSelecionado === anoAtual ? new Date().getMonth() + 1 : 12;
+    const labels = meses.slice(0, ultimoMes);
     const faturamentoMeses = labels.map(function (nome, i) {
         const encontrado = dados.find(function (linha) {
             return Number(linha.mes) === i + 1;
@@ -114,7 +118,10 @@ function plotarFaturamentoMensal(dados) {
         return encontrado ? Number(encontrado.faturamento) : 0;
     });
 
-    new Chart(document.getElementById('faturamentoChart'), {
+    if (graficoFaturamento) {
+        graficoFaturamento.destroy();
+    }
+    graficoFaturamento = new Chart(document.getElementById('faturamentoChart'), {
         type: 'bar',
         data: {
             labels: labels,
@@ -168,8 +175,13 @@ function plotarFaturamentoMensal(dados) {
 }
 
 function carregarFaturamentoMensal() {
-    buscarJson(`/financas/faturamento-mensal/${empresaId}?ano=${anoAtual}`)
-        .then(plotarFaturamentoMensal)
+    const ano = anoSelecionado;
+
+    buscarJson(`/financas/faturamento-mensal/${empresaId}?ano=${ano}`)
+        .then(function (dados) {
+            // ignora a resposta se o usuário já trocou de ano
+            if (ano === anoSelecionado) plotarFaturamentoMensal(dados);
+        })
         .catch(function (erro) {
             console.error(erro);
             mostrarErro(document.getElementById('faturamentoChart'), erro.message);
@@ -278,16 +290,47 @@ function plotarTopClientes(mes) {
     graficoCliente = criarRosca('clienteChart', 'legendaCliente', nomes, valores, cores, formatarReais);
 }
 
-function filtrarMes() {
+function filtrarPeriodo() {
+    const ano = Number(document.getElementById('selectAno').value);
     const mes = Number(document.getElementById('selectMes').value);
+
+    // trocou o ano: busca tudo de novo; os gráficos de rosca já saem no mês escolhido
+    if (ano && ano !== anoSelecionado) {
+        anoSelecionado = ano;
+        carregarFaturamentoMensal();
+        carregarGraficosDoAno();
+        return;
+    }
 
     if (dadosFaixas) plotarFaixas(mes);
     if (dadosClientes) plotarTopClientes(mes);
 }
 
+// Preenche o filtro só com os anos em que a empresa tem frete
+function carregarAnos() {
+    const select = document.getElementById('selectAno');
+
+    return buscarJson(`/financas/anos/${empresaId}`)
+        .catch(function (erro) {
+            console.error(erro);
+            return [];
+        })
+        .then(function (anos) {
+            if (anos.length === 0) {
+                anos = [anoAtual];
+            }
+            preencherSelect('selectAno', anos);
+            anoSelecionado = anos[0];
+            select.value = anoSelecionado;
+        });
+}
+
 function carregarGraficosDoAno() {
-    buscarJson(`/financas/faixa-valor/${empresaId}?ano=${anoAtual}`)
+    const ano = anoSelecionado;
+
+    buscarJson(`/financas/faixa-valor/${empresaId}?ano=${ano}`)
         .then(function (dados) {
+            if (ano !== anoSelecionado) return;
             dadosFaixas = dados;
             plotarFaixas(Number(document.getElementById('selectMes').value));
         })
@@ -296,8 +339,9 @@ function carregarGraficosDoAno() {
             mostrarErro(document.getElementById('faixaChart'), erro.message);
         });
 
-    buscarJson(`/financas/receita-clientes/${empresaId}?ano=${anoAtual}`)
+    buscarJson(`/financas/receita-clientes/${empresaId}?ano=${ano}`)
         .then(function (dados) {
+            if (ano !== anoSelecionado) return;
             dadosClientes = dados;
             plotarTopClientes(Number(document.getElementById('selectMes').value));
         })
@@ -413,13 +457,15 @@ function limparFiltrosVeiculo(evento) {
 if (empresaId) {
     document.getElementById('selectMes').value = new Date().getMonth() + 1;
 
-    document.getElementById('btnFiltrarMes').addEventListener('click', filtrarMes);
+    document.getElementById('btnFiltrarMes').addEventListener('click', filtrarPeriodo);
     document.getElementById('btnFiltrarVeiculos').addEventListener('click', filtrarVeiculos);
     document.getElementById('limparFiltros').addEventListener('click', limparFiltrosVeiculo);
 
     carregarKpis();
-    carregarFaturamentoMensal();
-    carregarGraficosDoAno();
+    carregarAnos().then(function () {
+        carregarFaturamentoMensal();
+        carregarGraficosDoAno();
+    });
     carregarVeiculos();
 } else {
     console.error('EMPRESA_ID não encontrado na sessão. Faça login novamente.');

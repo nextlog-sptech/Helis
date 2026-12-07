@@ -161,6 +161,17 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     border-radius: 6px;
 }
 
+.filtros-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+}
+
+.filtro #selectAno {
+    width: 120px;
+}
+
 .botao-filtrar {
     width: 114px;
     height: 30px;

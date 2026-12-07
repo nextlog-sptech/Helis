@@ -16,6 +16,18 @@ function buscarKpis(empresaId) {
     return database.executar(instrucaoSql, [empresaId, empresaId, empresaId]);
 }
 
+// Anos em que a empresa tem frete, do mais recente para o mais antigo (alimenta o filtro de ano)
+function buscarAnos(empresaId) {
+    var instrucaoSql = `
+        SELECT DISTINCT YEAR(dataFrete) AS ano
+        FROM frete
+        WHERE idEmpresa = ?
+        ORDER BY ano DESC;
+    `;
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql, [empresaId]);
+}
+
 function buscarFaturamentoMensal(empresaId, ano) {
     var instrucaoSql = `
         SELECT MONTH(dataFrete) AS mes, COALESCE(SUM(valorFrete), 0) AS faturamento
@@ -81,6 +93,7 @@ function buscarGastoPorVeiculo(empresaId) {
 
 module.exports = {
     buscarKpis,
+    buscarAnos,
     buscarFaturamentoMensal,
     buscarFretesPorFaixa,
     buscarReceitaPorCliente,

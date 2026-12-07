@@ -7,7 +7,7 @@
     <link rel="shortcut icon" href="assets/icon/logo.svg" type="image/x-icon">
     <title>Comercial</title>
     <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/comercial.css">
+    <link rel="stylesheet" href="css/comercial.css?v=2">
 </head>
 <!-- Cada página possui seu próprio arquivo JS e CSS. Dê preferência ao uso dos arquivos existentes e, caso seja necessário, crie novos arquivos. -->
 
@@ -73,24 +73,30 @@
                     </div>
                 </div>
 
-                <div class="filtro">
-                    <label for="selectMes">Mês</label>
-                    <div class="filtro-linha">
-                        <select id="selectMes">
-                            <option value="1">Janeiro</option>
-                            <option value="2">Fevereiro</option>
-                            <option value="3">Março</option>
-                            <option value="4">Abril</option>
-                            <option value="5">Maio</option>
-                            <option value="6">Junho</option>
-                            <option value="7">Julho</option>
-                            <option value="8">Agosto</option>
-                            <option value="9">Setembro</option>
-                            <option value="10">Outubro</option>
-                            <option value="11">Novembro</option>
-                            <option value="12">Dezembro</option>
-                        </select>
-                        <button type="button" class="botao-filtrar" id="btnFiltrarMes">Filtrar</button>
+                <div class="filtros-periodo">
+                    <div class="filtro">
+                        <label for="selectAno">Ano</label>
+                        <select id="selectAno"></select>
+                    </div>
+                    <div class="filtro">
+                        <label for="selectMes">Mês</label>
+                        <div class="filtro-linha">
+                            <select id="selectMes">
+                                <option value="1">Janeiro</option>
+                                <option value="2">Fevereiro</option>
+                                <option value="3">Março</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Maio</option>
+                                <option value="6">Junho</option>
+                                <option value="7">Julho</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Setembro</option>
+                                <option value="10">Outubro</option>
+                                <option value="11">Novembro</option>
+                                <option value="12">Dezembro</option>
+                            </select>
+                            <button type="button" class="botao-filtrar" id="btnFiltrarMes">Filtrar</button>
+                        </div>
                     </div>
                 </div>
 
@@ -154,7 +160,7 @@
     <script src="js/componentes/sidebar.js"></script>
     <script src="js/session.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/comercial.js"></script>
+    <script src="js/comercial.js?v=2"></script>
 </body>
 
 </html>

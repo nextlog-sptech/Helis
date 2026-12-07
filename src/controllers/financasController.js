@@ -50,6 +50,17 @@ function buscarKpis(req, res) {
     }));
 }
 
+function buscarAnos(req, res) {
+    var empresaId = validarEmpresa(req, res);
+    if (empresaId == null) return;
+
+    responder(res, financasModel.buscarAnos(empresaId).then(function (resultado) {
+        return resultado.map(function (linha) {
+            return Number(linha.ano);
+        });
+    }));
+}
+
 function buscarFaturamentoMensal(req, res) {
     var empresaId = validarEmpresa(req, res);
     if (empresaId == null) return;
@@ -89,6 +100,7 @@ function buscarGastoPorVeiculo(req, res) {
 
 module.exports = {
     buscarKpis,
+    buscarAnos,
     buscarFaturamentoMensal,
     buscarFretesPorFaixa,
     buscarReceitaPorCliente,
