@@ -89,8 +89,8 @@ async function cadastrar(req, res) {
         return enviarErro(res, 400, "Nome inválido! Mínimo de 3 caracteres.");
     } else if (!email || !email.includes("@") || !email.includes(".")) {
         return enviarErro(res, 400, "E-mail inválido!");
-    } else if (!senha || typeof senha !== "string" || senha.length < 8) {
-    return enviarErro(res, 400, "A senha deve possuir pelo menos 8 caracteres.");
+    } else if (!senha || typeof senha !== "string" || senha.length < 6) {
+    return enviarErro(res, 400, "A senha deve possuir pelo menos 6 caracteres.");
     }else if (!cpf || cpf.replace(/\D/g, '').length !== 11) {
     return enviarErro(res, 400, "CPF inválido!");
     } else if (!telefone || (telefoneLimpo.length !== 10 && telefoneLimpo.length !== 11)) {

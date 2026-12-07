@@ -330,8 +330,8 @@ async function salvarFuncionario(evento) {
     if (!estaEditando) {
         var senha = document.getElementById('senha').value;
 
-        if (senha.length < 8) {
-            mostrarErroCampo('senha', 'A senha deve possuir pelo menos 8 caracteres.');
+        if (senha.length < 6) {
+            mostrarErroCampo('senha', 'A senha deve possuir pelo menos 6 caracteres.');
             formularioValido = false;
         }
 
