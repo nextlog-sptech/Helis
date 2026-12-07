@@ -71,6 +71,16 @@ function mostrarErro(elemento, mensagem) {
     elemento.style.display = 'none';
 }
 
+// Desfaz o mostrarErro: tira o aviso e volta a exibir o gráfico
+function limparErro(elemento) {
+    const aviso = elemento.parentElement.querySelector('.mensagem-erro');
+
+    if (aviso) {
+        aviso.remove();
+    }
+    elemento.style.display = '';
+}
+
 function carregarKpis() {
     const ids = ['kpiReceita', 'kpiRentabilidade', 'kpiDespesas', 'kpiFretes'];
     const ano = anoSelecionado;
@@ -187,7 +197,9 @@ function carregarFaturamentoMensal() {
     buscarJson(`/financas/faturamento-mensal/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (dados) {
             // ignora a resposta se o usuário já trocou de ano
-            if (ano === anoSelecionado) plotarFaturamentoMensal(dados);
+            if (ano !== anoSelecionado) return;
+            limparErro(document.getElementById('faturamentoChart'));
+            plotarFaturamentoMensal(dados);
         })
         .catch(function (erro) {
             console.error(erro);
@@ -347,6 +359,7 @@ function carregarGraficosDoAno() {
         .then(function (dados) {
             if (ano !== anoSelecionado) return;
             dadosFaixas = dados;
+            limparErro(document.getElementById('faixaChart'));
             plotarFaixas(Number(document.getElementById('selectMes').value));
         })
         .catch(function (erro) {
@@ -358,6 +371,7 @@ function carregarGraficosDoAno() {
         .then(function (dados) {
             if (ano !== anoSelecionado) return;
             dadosClientes = dados;
+            limparErro(document.getElementById('clienteChart'));
             plotarTopClientes(Number(document.getElementById('selectMes').value));
         })
         .catch(function (erro) {
