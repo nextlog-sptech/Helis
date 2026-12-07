@@ -43,6 +43,44 @@ async function requisicaoAPI(url, opcoes) {
     return dados;
 }
 
+function somenteNumeros(valor) {
+    return String(valor == null ? '' : valor).replace(/\D/g, '');
+}
+
+function mascaraCpf(valor) {
+    return somenteNumeros(valor).slice(0, 11)
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+
+// (00) 0000-0000 para fixo e (00) 00000-0000 para celular
+function mascaraTelefone(valor) {
+    var numeros = somenteNumeros(valor).slice(0, 11);
+
+    if (numeros.length <= 2) {
+        return numeros.replace(/^(\d+)/, '($1');
+    }
+    if (numeros.length <= 10) {
+        return numeros.replace(/^(\d{2})(\d{0,4})(\d{0,4})$/, function (_, ddd, parte1, parte2) {
+            return '(' + ddd + ') ' + parte1 + (parte2 ? '-' + parte2 : '');
+        });
+    }
+    return numeros.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+}
+
+function aplicarMascara(idCampo, mascara) {
+    var campo = document.getElementById(idCampo);
+
+    campo.addEventListener('input', function (evento) {
+        // ao apagar não reformata, senão o "-" ou ")" voltaria e o backspace pareceria travado
+        if (evento.inputType && evento.inputType.indexOf('delete') === 0) {
+            return;
+        }
+        campo.value = mascara(campo.value);
+    });
+}
+
 function escapar(texto) {
     var elemento = document.createElement('div');
     elemento.textContent = texto == null ? '' : String(texto);
@@ -80,10 +118,12 @@ async function listarFuncionarios() {
     for (var i = 0; i < funcionarios.length; i++) {
         var funcionario = funcionarios[i];
 
+        // o CPF entra com e sem pontuação, para a busca achar dos dois jeitos
         var texto = (
             funcionario.nome + ' ' +
             funcionario.email + ' ' +
-            (funcionario.cpf || '')
+            (funcionario.cpf || '') + ' ' +
+            mascaraCpf(funcionario.cpf)
         ).toLowerCase();
 
         if (
@@ -95,7 +135,7 @@ async function listarFuncionarios() {
                     <td>${escapar(funcionario.nome)}</td>
                     <td>${escapar(funcionario.email)}</td>
                     <td>${escapar(funcionario.cargo)}</td>
-                    <td>${escapar(funcionario.telefone)}</td>
+                    <td>${escapar(mascaraTelefone(funcionario.telefone))}</td>
                     <td>
                         <div class="acoes-tabela">
                             <button
@@ -184,8 +224,8 @@ function abrirFormulario(idUsuario) {
 
         document.getElementById('nome').value = funcionario.nome || '';
         document.getElementById('email').value = funcionario.email || '';
-        document.getElementById('cpf').value = funcionario.cpf || '';
-        document.getElementById('telefone').value = funcionario.telefone || '';
+        document.getElementById('cpf').value = mascaraCpf(funcionario.cpf);
+        document.getElementById('telefone').value = mascaraTelefone(funcionario.telefone);
         document.getElementById('cargo-funcionario').value = funcionario.cargo || '';
         document.getElementById('isAdmin').checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
     }
@@ -241,8 +281,13 @@ async function salvarFuncionario(evento) {
         formularioValido = false;
     }
 
+    var digitosTelefone = somenteNumeros(funcionario.telefone).length;
+
     if (!funcionario.telefone) {
         mostrarErroCampo('telefone', 'Preencha o telefone.');
+        formularioValido = false;
+    } else if (digitosTelefone !== 10 && digitosTelefone !== 11) {
+        mostrarErroCampo('telefone', 'Telefone inválido. Informe DDD + número.');
         formularioValido = false;
     }
 
@@ -388,5 +433,7 @@ document.getElementById('form-funcionario').addEventListener(
     salvarFuncionario
 );
 
+aplicarMascara('cpf', mascaraCpf);
+aplicarMascara('telefone', mascaraTelefone);
 
 listarFuncionarios();

@@ -75,7 +75,7 @@ async function cadastrar(req, res) {
         var funcionario = {
             nome: nome.trim(),
             email: email.trim().toLowerCase(),
-            cpf: cpf.trim(),
+            cpf: cpf.replace(/\D/g, ''),
             telefone: telefoneLimpo,
             cargo: cargo.trim(),
             isAdmin: isAdmin === true,
@@ -147,7 +147,7 @@ async function editar(req, res) {
         var funcionario = {
             nome: nome.trim(),
             email: email.trim().toLowerCase(),
-            cpf: cpf.trim(),
+            cpf: cpf.replace(/\D/g, ''),
             telefone: telefoneLimpo,
             cargo: cargo.trim(),
             isAdmin: isAdmin === true
