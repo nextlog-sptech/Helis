@@ -4,6 +4,9 @@ var funcionarios = [];
 
 var indiceEdicao = -1;
 
+// quando a empresa só tem um administrador, guarda o id dele: não pode ser excluído nem rebaixado
+var idUnicoAdmin = null;
+
 // o responsável pela empresa é cadastrado sem cargo; na edição dele o cargo pode ficar vazio
 var edicaoSemCargo = false;
 
@@ -116,6 +119,11 @@ async function listarFuncionarios() {
     ? dados
     : (dados.funcionarios || []);
 
+    var administradores = funcionarios.filter(function (item) {
+        return item.isAdmin === 1 || item.isAdmin === true;
+    });
+    idUnicoAdmin = administradores.length === 1 ? Number(administradores[0].idUsuario) : null;
+
     var quantidadeEncontrada = 0;
 
     for (var i = 0; i < funcionarios.length; i++) {
@@ -150,14 +158,14 @@ async function listarFuncionarios() {
                                 <i class="fa-solid fa-pen"></i>
                             </button>
 
-                            <button
+                            ${Number(funcionario.idUsuario) === idUnicoAdmin ? '' : `<button
                                 type="button"
                                 class="btn-excluir"
                                 onclick="excluirFuncionario(${Number(funcionario.idUsuario)})"
                                 title="Excluir funcionário"
                             >
                                 <i class="fa-solid fa-trash"></i>
-                            </button>
+                            </button>`}
                         </div>
                     </td>
                 </tr>
@@ -206,6 +214,11 @@ function abrirFormulario(idUsuario) {
     edicaoSemCargo = false;
     opcaoSemCargo.textContent = 'Selecione um cargo';
 
+    var campoAdmin = document.getElementById('isAdmin');
+
+    campoAdmin.disabled = false;
+    campoAdmin.parentElement.title = '';
+
 
    var campoSenhaContainer = campoSenha.parentElement;
 
@@ -240,7 +253,12 @@ function abrirFormulario(idUsuario) {
             edicaoSemCargo = true;
             opcaoSemCargo.textContent = 'Responsável (sem cargo)';
         }
-        document.getElementById('isAdmin').checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
+        campoAdmin.checked = funcionario.isAdmin === 1 || funcionario.isAdmin === true;
+
+        if (Number(idUsuario) === idUnicoAdmin) {
+            campoAdmin.disabled = true;
+            campoAdmin.parentElement.title = 'Único administrador da empresa: torne outro funcionário administrador antes de remover este acesso.';
+        }
     }
 
     formulario.hidden = false;

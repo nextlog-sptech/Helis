@@ -38,6 +38,16 @@ async function cpfJaCadastrado(res, cpf, idIgnorar) {
     }
 }
 
+// O único administrador da empresa não pode ser excluído nem perder o acesso de administrador
+async function ehUnicoAdmin(usuario, empresaId) {
+    if (!usuario.isAdmin) {
+        return false;
+    }
+
+    var resultadoAdmins = await funcionarioModel.contarAdmins(empresaId);
+    return Number(resultadoAdmins[0].total) <= 1;
+}
+
 async function listar(req, res) {
     var empresaId = req.query.empresaId;
 
@@ -183,9 +193,11 @@ async function editar(req, res) {
                     } else {
                         funcionarioModel.buscarPorId(idUsuario, empresaId)
                             .then(
-                                function (resultadoFuncionario) {
+                                async function (resultadoFuncionario) {
                                     if (resultadoFuncionario.length == 0) {
                                         return enviarErro(res, 404, "Funcionário não encontrado!");
+                                    } else if (!funcionario.isAdmin && await ehUnicoAdmin(resultadoFuncionario[0], empresaId)) {
+                                        return enviarErro(res, 400, "Este é o único administrador da empresa. Torne outro funcionário administrador antes de remover o acesso dele.");
                                     } else if (!funcionario.cargo && resultadoFuncionario[0].cargo) {
                                         // só o responsável, que já não tem cargo, pode continuar sem
                                         return enviarErro(res, 400, "Selecione um cargo válido para o funcionário!");
@@ -237,9 +249,17 @@ async function excluir(req, res) {
     } else if (!empresaValida(empresaId)) {
         return enviarErro(res, 400, "ID da empresa inválido!");
     } else {
-        funcionarioModel.excluir(idUsuario, empresaId)
+        funcionarioModel.buscarPorId(idUsuario, empresaId)
             .then(
-                function (resultadoExcluir) {
+                async function (resultadoFuncionario) {
+                    if (resultadoFuncionario.length == 0) {
+                        return enviarErro(res, 404, "Funcionário não encontrado!");
+                    } else if (await ehUnicoAdmin(resultadoFuncionario[0], empresaId)) {
+                        return enviarErro(res, 400, "Este é o único administrador da empresa e não pode ser excluído.");
+                    }
+
+                    var resultadoExcluir = await funcionarioModel.excluir(idUsuario, empresaId);
+
                     if (resultadoExcluir.affectedRows == 0) {
                         return enviarErro(res, 404, "Funcionário não encontrado!");
                     } else {

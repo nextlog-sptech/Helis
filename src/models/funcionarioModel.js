@@ -97,6 +97,19 @@ function buscarPorId(idUsuario, empresaId) {
     ]);
 }
 
+function contarAdmins(empresaId) {
+    console.log("ACESSEI O FUNCIONARIOS MODEL - contarAdmins");
+
+    var instrucaoSql = `
+        SELECT COUNT(*) AS total
+        FROM usuario
+        WHERE empresaId = ?
+        AND isAdmin = true;
+    `;
+
+    return database.executar(instrucaoSql, [Number(empresaId)]);
+}
+
 function editar(idUsuario, funcionario, empresaId) {
     console.log("ACESSEI O FUNCIONARIOS MODEL - editar");
 
@@ -148,6 +161,7 @@ module.exports = {
     buscarEmail,
     buscarCpf,
     buscarPorId,
+    contarAdmins,
     editar,
     excluir
 };
