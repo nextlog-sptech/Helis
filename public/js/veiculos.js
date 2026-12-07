@@ -1,13 +1,7 @@
-// Trocar o array "veiculos" pela chamada à API/localStorage do projeto quando existir.
+var empresaId = sessionStorage.EMPRESA_ID;
 
-const veiculos = [
-  { nome: 'Volvo Vax2', placa: 'VTA2R41', frete: 5021, viagens: 67, km: 500, tipo: 'Caminhão', bau: 'Alumínio', marca: 'Volvo' },
-  { nome: 'Volvo Vax2', placa: 'VTA2R42', frete: 5021, viagens: 67, km: 500, tipo: 'Caminhão', bau: 'Alumínio', marca: 'Volvo' },
-  { nome: 'Scania R450', placa: 'BRA3F19', frete: 4310, viagens: 52, km: 1200, tipo: 'Caminhão', bau: 'Sider', marca: 'Scania' },
-  { nome: 'Mercedes Actros', placa: 'QWE1A23', frete: 3980, viagens: 41, km: 870, tipo: 'Caminhão', bau: 'Alumínio', marca: 'Mercedes' },
-  { nome: 'Volvo FH 540', placa: 'XYZ9K88', frete: 6120, viagens: 80, km: 2300, tipo: 'Caminhão', bau: 'Frigorífico', marca: 'Volvo' },
-  { nome: 'Scania R450', placa: 'JKL4M55', frete: 2750, viagens: 29, km: 640, tipo: 'Caminhão', bau: 'Sider', marca: 'Scania' },
-];
+// Preenchido com o retorno de GET /veiculos/:empresaId
+let veiculos = [];
 
 const ICONE_CAMINHAO = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -73,8 +67,8 @@ function criarCard(v) {
       </div>
 
       <div class="tags">
-        <span class="tag"><small>Veículo</small>${escapar(v.tipo)}</span>
-        <span class="tag"><small>Baú</small>${escapar(v.bau)}</span>
+        <span class="tag"><small>Veículo</small>${escapar(v.tipo || '—')}</span>
+        <span class="tag"><small>Baú</small>${escapar(v.bau || '—')}</span>
       </div>
     </article>`;
 }
@@ -91,7 +85,38 @@ function renderizar() {
   el.vazio.hidden = filtrados.length > 0;
 }
 
-preencherSelect(el.marca, veiculos.map(v => v.marca));
+function mostrarMensagem(texto) {
+  el.lista.innerHTML = '';
+  el.qtd.textContent = 0;
+  el.vazio.textContent = texto;
+  el.vazio.hidden = false;
+}
+
+function carregarVeiculos() {
+  if (!empresaId) {
+    console.error('EMPRESA_ID não encontrado na sessão. Faça login novamente.');
+    mostrarMensagem('Não foi possível identificar sua empresa. Faça login novamente.');
+    return;
+  }
+
+  fetch(`/veiculos/${empresaId}`)
+    .then(resposta => {
+      if (!resposta.ok) {
+        throw new Error('Resposta inesperada do servidor: ' + resposta.status);
+      }
+      return resposta.json();
+    })
+    .then(dados => {
+      veiculos = dados;
+      preencherSelect(el.marca, veiculos.map(v => v.marca));
+      el.vazio.textContent = 'Nenhum veículo encontrado.';
+      renderizar();
+    })
+    .catch(erro => {
+      console.error('Erro ao carregar veículos:', erro);
+      mostrarMensagem('Não foi possível carregar os veículos. Tente novamente mais tarde.');
+    });
+}
 
 el.form.addEventListener('submit', e => {
   e.preventDefault();
@@ -103,4 +128,4 @@ el.limpar.addEventListener('click', () => {
   renderizar();
 });
 
-renderizar();
+carregarVeiculos();
