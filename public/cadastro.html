@@ -74,7 +74,7 @@
 
       <h4>CNPJ *</h4>
         
-      <input type="text" id="input_cnpj" placeholder="00000000000000" inputmode="numeric" pattern="[0-9]*" maxlength="14" aria-describedby="mensagem-input_cnpj">
+      <input type="text" id="input_cnpj" placeholder="00.000.000/0000-00" inputmode="numeric" maxlength="18" aria-describedby="mensagem-input_cnpj">
       <span id="mensagem-input_cnpj" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
 
     </div>
@@ -119,7 +119,7 @@
 
         <h4>Telefone *</h4>
         
-        <input type="text" id="input_telefone" placeholder="00000000000" inputmode="numeric" pattern="[0-9]*" maxlength="11" aria-describedby="mensagem-input_telefone">
+        <input type="text" id="input_telefone" placeholder="(00) 00000-0000" inputmode="numeric" maxlength="15" aria-describedby="mensagem-input_telefone">
         <span id="mensagem-input_telefone" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
 
       </div>
@@ -150,7 +150,7 @@
 
       <div class="campo">
         <h4>CEP</h4>
-        <input type="text" id="input_cep" placeholder="00000-000" aria-describedby="mensagem-input_cep">
+        <input type="text" id="input_cep" placeholder="00000-000" inputmode="numeric" maxlength="9" aria-describedby="mensagem-input_cep">
         <span id="mensagem-input_cep" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
       </div>
 
@@ -211,7 +211,7 @@
 
       <div class="campo">
         <h4>CPF</h4>
-        <input type="text" id="input_cpf" placeholder="123.456.789-00" aria-describedby="mensagem-input_cpf">
+        <input type="text" id="input_cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" aria-describedby="mensagem-input_cpf">
         <span id="mensagem-input_cpf" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
       </div>
 
@@ -229,7 +229,7 @@
 
        <div class="campo">
         <h4>Telefone</h4>
-        <input type="text" id="input_telefoneresponsavel" placeholder="00000000000" inputmode="numeric" pattern="[0-9]*" maxlength="11" aria-describedby="mensagem-input_telefoneresponsavel">
+        <input type="text" id="input_telefoneresponsavel" placeholder="(00) 00000-0000" inputmode="numeric" maxlength="15" aria-describedby="mensagem-input_telefoneresponsavel">
         <span id="mensagem-input_telefoneresponsavel" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
       </div>
 
@@ -255,6 +255,6 @@
 </body>
 <script src="js/componentes/navbar.js"></script>
 <script src="js/session.js"></script>
-<script src="js/cadastro.js?v=3.0"></script>
+<script src="js/cadastro.js?v=3.1"></script>
 
 </html>

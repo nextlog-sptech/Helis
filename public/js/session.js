@@ -4,6 +4,7 @@ function salvarSessao(usuario) {
     sessionStorage.EMAIL_USUARIO = usuario.email;
     sessionStorage.EMPRESA_ID = usuario.empresaId;
     sessionStorage.CARGO_USUARIO = usuario.cargo;
+    sessionStorage.ADM = usuario.adm;
 }
 
  function validarSessao() {
