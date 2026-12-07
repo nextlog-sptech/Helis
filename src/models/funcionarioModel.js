@@ -63,11 +63,29 @@ function buscarEmail(email, idIgnorar) {
     return database.executar(instrucaoSql, parametros);
 }
 
+// Mesmo padrão do buscarEmail: na edição, ignora o próprio funcionário
+function buscarCpf(cpf, idIgnorar) {
+    console.log("ACESSEI O FUNCIONARIOS MODEL - buscarCpf");
+
+    var instrucaoSql = `
+        SELECT idUsuario
+        FROM usuario
+        WHERE cpf = ?
+        ${idIgnorar ? `AND idUsuario <> ?` : ''};
+    `;
+
+    var parametros = idIgnorar
+        ? [cpf, Number(idIgnorar)]
+        : [cpf];
+
+    return database.executar(instrucaoSql, parametros);
+}
+
 function buscarPorId(idUsuario, empresaId) {
     console.log("ACESSEI O FUNCIONARIOS MODEL - buscarPorId");
 
     var instrucaoSql = `
-        SELECT idUsuario
+        SELECT idUsuario, cargo, isAdmin
         FROM usuario
         WHERE idUsuario = ?
         AND empresaId = ?;
@@ -77,6 +95,19 @@ function buscarPorId(idUsuario, empresaId) {
         Number(idUsuario),
         Number(empresaId)
     ]);
+}
+
+function contarAdmins(empresaId) {
+    console.log("ACESSEI O FUNCIONARIOS MODEL - contarAdmins");
+
+    var instrucaoSql = `
+        SELECT COUNT(*) AS total
+        FROM usuario
+        WHERE empresaId = ?
+        AND isAdmin = true;
+    `;
+
+    return database.executar(instrucaoSql, [Number(empresaId)]);
 }
 
 function editar(idUsuario, funcionario, empresaId) {
@@ -128,7 +159,9 @@ module.exports = {
     listar,
     cadastrar,
     buscarEmail,
+    buscarCpf,
     buscarPorId,
+    contarAdmins,
     editar,
     excluir
 };
