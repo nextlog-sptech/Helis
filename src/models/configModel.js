@@ -20,8 +20,8 @@ function buscarSlack(empresaId) {
   return database.executar(query);
 }
 
-function verificarSenha(idUsuario, senhaAtual) {
-  let query = `select count(*) as total from usuario where idUsuario = ${idUsuario} and senha = '${senhaAtual}';`;
+function buscarSenha(idUsuario) {
+  let query = `select senha from usuario where idUsuario = ${idUsuario};`;
   return database.executar(query);
 }
 
@@ -102,7 +102,7 @@ module.exports = {
   buscarUsuario,
   buscarEmpresa,
   buscarSlack,
-  verificarSenha,
+  buscarSenha,
   atualizarUsuario,
   atualizarEmpresa,
   atualizarEndereco,

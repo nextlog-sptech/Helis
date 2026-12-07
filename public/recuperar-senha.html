@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar senha</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/recuperar-senha.css">
+</head>
+<!-- Mesmo esqueleto do login (quadrado-grande / quadrado-1 / quadrado-2) pra manter a cara das telas de entrada -->
+
+<body>
+  <div class="nav1" id="navbar"></div>
+  <main>
+    <div class="quadrado-grande">
+      <div class="quadrado-1">
+        <img src="./assets/imgs/login.jpg" alt="" class="imagem">
+        <span class="texto-lateral">
+          Esqueceu a senha? <br>
+          Acontece, a gente te ajuda.
+        </span>
+      </div>
+
+      <div class="quadrado-2">
+        <div class="informacoes">
+
+          <!-- Barrinhas das etapas, igual a do cadastro -->
+          <div class="etapas">
+            <div class="etapa">
+              <span id="etapa1" class="etapa-atual">1. E-mail</span>
+              <div class="barra-atual" id="barra1"></div>
+            </div>
+            <div class="etapa">
+              <span id="etapa2">2. Código</span>
+              <div class="barra" id="barra2"></div>
+            </div>
+            <div class="etapa">
+              <span id="etapa3">3. Nova senha</span>
+              <div class="barra" id="barra3"></div>
+            </div>
+          </div>
+
+          <!-- ETAPA 1 - pede o e-mail -->
+          <section id="passo_email" class="passo">
+            <h1 class="titulo">Recuperar senha</h1>
+            <p class="subtitulo">Informe o e-mail da sua conta. Vamos te mandar um código de 6 dígitos.</p>
+
+            <div class="campo">
+              <label for="ipt_email" class="label-title">E-mail</label>
+              <div class="input-icone-wrapper">
+                <input type="email" id="ipt_email" class="input" placeholder="Insira seu email" autocomplete="email" aria-describedby="mensagem-ipt_email">
+                <i class="fa-regular fa-envelope"></i>
+              </div>
+              <span id="mensagem-ipt_email" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <div class="campo-botao">
+              <button id="botao_enviar_codigo" class="botao-principal">Enviar código</button>
+            </div>
+          </section>
+
+          <!-- ETAPA 2 - digita o código que chegou no e-mail -->
+          <section id="passo_codigo" class="passo hidden">
+            <h1 class="titulo">Confira seu e-mail</h1>
+            <p class="subtitulo">Mandamos o código para <strong id="email_enviado">seu e-mail</strong>. Ele vale por 15 minutos.</p>
+
+            <!-- só aparece quando o servidor está com RECUPERACAO_MODO_TESTE=true -->
+            <div class="aviso-teste hidden" id="aviso_teste">
+              <i class="fa-solid fa-flask"></i>
+              <span>Modo teste: seu código é <strong id="codigo_teste"></strong></span>
+            </div>
+
+            <div class="campo">
+              <label for="ipt_codigo_0" class="label-title">Código</label>
+              <div class="codigo-wrapper" id="codigo_wrapper">
+                <input type="text" id="ipt_codigo_0" class="input-codigo" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Dígito 1">
+                <input type="text" class="input-codigo" maxlength="1" inputmode="numeric" aria-label="Dígito 2">
+                <input type="text" class="input-codigo" maxlength="1" inputmode="numeric" aria-label="Dígito 3">
+                <input type="text" class="input-codigo" maxlength="1" inputmode="numeric" aria-label="Dígito 4">
+                <input type="text" class="input-codigo" maxlength="1" inputmode="numeric" aria-label="Dígito 5">
+                <input type="text" class="input-codigo" maxlength="1" inputmode="numeric" aria-label="Dígito 6">
+              </div>
+              <span id="mensagem-codigo" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <div class="campo-botao">
+              <button id="botao_validar_codigo" class="botao-principal">Continuar</button>
+            </div>
+
+            <div class="reenviar">
+              <span class="nao-tem">Não chegou?</span>
+              <button id="botao_reenviar" class="botao-link" disabled>Reenviar em <span id="contador">60</span>s</button>
+            </div>
+          </section>
+
+          <!-- ETAPA 3 - nova senha -->
+          <section id="passo_senha" class="passo hidden">
+            <h1 class="titulo">Crie uma nova senha</h1>
+            <p class="subtitulo">Use pelo menos 6 caracteres. Misturar letras e números deixa mais segura.</p>
+
+            <div class="campo">
+              <label for="ipt_nova_senha" class="label-title">Nova senha</label>
+              <div class="input-icone-wrapper">
+                <input type="password" id="ipt_nova_senha" class="input" placeholder="Insira a nova senha" autocomplete="new-password" aria-describedby="mensagem-ipt_nova_senha">
+                <i class="fa-solid fa-eye-slash olhinho" data-alvo="ipt_nova_senha" aria-label="Mostrar senha"></i>
+              </div>
+              <span id="mensagem-ipt_nova_senha" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <div class="campo">
+              <label for="ipt_confirmar_senha" class="label-title">Confirmar senha</label>
+              <div class="input-icone-wrapper">
+                <input type="password" id="ipt_confirmar_senha" class="input" placeholder="Repita a nova senha" autocomplete="new-password" aria-describedby="mensagem-ipt_confirmar_senha">
+                <i class="fa-solid fa-eye-slash olhinho" data-alvo="ipt_confirmar_senha" aria-label="Mostrar senha"></i>
+              </div>
+              <span id="mensagem-ipt_confirmar_senha" class="mensagem-validacao-campo hidden" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <div class="campo-botao">
+              <button id="botao_salvar_senha" class="botao-principal">Salvar senha</button>
+            </div>
+          </section>
+
+          <!-- FINAL - deu tudo certo -->
+          <section id="passo_sucesso" class="passo hidden">
+            <div class="icone-sucesso"><i class="fa-solid fa-check"></i></div>
+            <h1 class="titulo">Senha alterada!</h1>
+            <p class="subtitulo">Já pode entrar com a senha nova.</p>
+            <div class="campo-botao">
+              <a href="login.html" class="botao-principal">Ir para o login</a>
+            </div>
+          </section>
+
+          <div class="campo-voltar" id="campo_voltar">
+            <a href="login.html" class="links"><i class="fa-solid fa-arrow-left"></i> Voltar para o login</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/componentes/navbar.js"></script>
+  <script src="js/recuperar-senha.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="assets/icon/icon.png" type="image/x-icon">
+  <title>NextLog | Arquivos</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/arquivos.css">
+</head>
+<!-- Os arquivos vão pro S3 pelo serviço Python (python/app.py). O Node só faz a ponte em /api/arquivos -->
+
+<body>
+  <main>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main-posLogin">
+      <div class="topo">
+        <div class="titulo">
+          Arquivos
+        </div>
+        <div class="user" id="userNav"></div>
+      </div>
+
+      <div class="conteudo conteudo-arquivos">
+
+        <!-- Área de envio -->
+        <section class="card-envio">
+          <label class="area-soltar" id="area_soltar" for="ipt_arquivos">
+            <input type="file" id="ipt_arquivos" multiple hidden>
+            <div class="icone-nuvem"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div class="texto-soltar">
+              <strong>Arraste os arquivos aqui ou <span class="destaque">clique para escolher</span></strong>
+              <small>Notas fiscais, comprovantes, documentos de veículo... Até 20 MB por arquivo.</small>
+            </div>
+          </label>
+
+          <!-- aparece enquanto tem arquivo subindo -->
+          <ul class="fila-envio" id="fila_envio"></ul>
+        </section>
+
+        <!-- Lista do que já foi enviado -->
+        <section class="card-lista">
+          <div class="cabecalho-lista">
+            <div>
+              <h2>Arquivos enviados</h2>
+              <p class="resumo" id="resumo">Carregando...</p>
+            </div>
+
+            <div class="busca">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="ipt_busca" placeholder="Buscar pelo nome" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="tabela-wrapper">
+            <table class="tabela-arquivos">
+              <thead>
+                <tr>
+                  <th>Arquivo</th>
+                  <th>Tamanho</th>
+                  <th>Enviado em</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="lista_arquivos"></tbody>
+            </table>
+          </div>
+
+          <p class="estado-lista" id="estado_lista" hidden></p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="js/componentes/sidebar.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/arquivos.js"></script>
+</body>
+
+</html>

@@ -301,3 +301,8 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
       font-size: 22rem;
    }
 }
+/* link "Esqueceu a senha?" fica alinhado na direita, embaixo do campo de senha */
+main .quadrado-grande .quadrado-2 .informacoes .campo .link-esqueci {
+   align-self: flex-end;
+   font-size: 14rem;
+}
