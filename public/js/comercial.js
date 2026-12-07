@@ -79,7 +79,8 @@ function textoPeriodo() {
 
 // Escreve ao lado de cada título o período que aquele número ou gráfico está mostrando
 function atualizarRotulosPeriodo() {
-    document.querySelectorAll('.periodo').forEach(function (rotulo) {
+    // os de custos não têm data-periodo: ficam fixos em "Todo o período"
+    document.querySelectorAll('.periodo[data-periodo]').forEach(function (rotulo) {
         rotulo.textContent = rotulo.dataset.periodo === 'ano' ? textoAno() : textoPeriodo();
     });
 }
