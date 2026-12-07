@@ -18,7 +18,9 @@ function salvarSessao(usuario) {
         nomeUsuario.textContent = sessionStorage.NOME_USUARIO;
     }
     if (boasVindas) {
-        boasVindas.textContent = 'Bem-vindo, ' + sessionStorage.NOME_USUARIO;
+        // mostra só o primeiro nome do usuário logado
+        var primeiroNome = (sessionStorage.NOME_USUARIO || '').trim().split(/\s+/)[0];
+        boasVindas.textContent = primeiroNome ? 'Bem-vindo(a), ' + primeiroNome : 'Bem-vindo(a)';
     }
 }
 
