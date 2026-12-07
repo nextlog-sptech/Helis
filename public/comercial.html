@@ -7,7 +7,7 @@
     <link rel="shortcut icon" href="assets/icon/logo.svg" type="image/x-icon">
     <title>Comercial</title>
     <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/comercial.css?v=2">
+    <link rel="stylesheet" href="css/comercial.css?v=4">
 </head>
 <!-- Cada página possui seu próprio arquivo JS e CSS. Dê preferência ao uso dos arquivos existentes e, caso seja necessário, crie novos arquivos. -->
 
@@ -24,15 +24,25 @@
             </div>
             <div class="conteudo">
 
-                <div class="filtros-periodo">
-                    <div class="filtro">
-                        <label for="selectAno">Ano</label>
-                        <select id="selectAno"></select>
+                <!-- Tudo nesta seção segue o ano e o mês do filtro -->
+                <section class="secao">
+                    <div class="secao-cabecalho">
+                        <div class="secao-titulo">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <h2>Receita e fretes</h2>
+                        </div>
+                        <p class="secao-nota">Os números abaixo seguem o ano e o mês escolhidos.</p>
                     </div>
-                    <div class="filtro">
-                        <label for="selectMes">Mês</label>
-                        <div class="filtro-linha">
+
+                    <div class="filtros">
+                        <div class="filtro">
+                            <label for="selectAno">Ano</label>
+                            <select id="selectAno"></select>
+                        </div>
+                        <div class="filtro">
+                            <label for="selectMes">Mês</label>
                             <select id="selectMes">
+                                <option value="todos">Ano inteiro</option>
                                 <option value="1">Janeiro</option>
                                 <option value="2">Fevereiro</option>
                                 <option value="3">Março</option>
@@ -46,112 +56,134 @@
                                 <option value="11">Novembro</option>
                                 <option value="12">Dezembro</option>
                             </select>
+                        </div>
+                        <div class="filtro-acoes">
                             <button type="button" class="botao-filtrar" id="btnFiltrarMes">Filtrar</button>
                         </div>
                     </div>
-                </div>
 
-                <div class="kpis-comercial">
-                    <div class="kpi-card card">
-                        <div class="kpi-icone circulo">
-                            <i class="fa-solid fa-dollar-sign"></i>
+                    <div class="kpis-comercial">
+                        <div class="kpi-card card">
+                            <div class="kpi-icone circulo">
+                                <i class="fa-solid fa-dollar-sign"></i>
+                            </div>
+                            <div class="kpi-texto">
+                                <span class="kpi-label">Receita Bruta <span class="periodo" data-periodo="mes"></span></span>
+                                <span class="kpi-valor" id="kpiReceita">R$0,00</span>
+                            </div>
                         </div>
-                        <div class="kpi-texto">
-                            <span class="kpi-label">Receita Bruta</span>
-                            <span class="kpi-valor" id="kpiReceita">R$0,00</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card card">
-                        <div class="kpi-icone">
-                            <i class="fa-solid fa-money-bill-trend-up"></i>
-                        </div>
-                        <div class="kpi-texto">
-                            <span class="kpi-label">Rentabilidade</span>
-                            <span class="kpi-valor" id="kpiRentabilidade">R$0,00</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card card">
-                        <div class="kpi-icone">
-                            <i class="fa-solid fa-file-invoice-dollar"></i>
-                        </div>
-                        <div class="kpi-texto">
-                            <span class="kpi-label">Despesas</span>
-                            <span class="kpi-valor laranja" id="kpiDespesas">R$0,00</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card card">
-                        <div class="kpi-icone">
-                            <i class="fa-solid fa-truck-fast"></i>
-                        </div>
-                        <div class="kpi-texto">
-                            <span class="kpi-label">Fretes</span>
-                            <span class="kpi-valor" id="kpiFretes">0</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faturamento card">
-                    <div class="grafico-titulo">
-                        <i class="fa-solid fa-sack-dollar"></i>
-                        <span>Faturamento Mensal</span>
-                    </div>
-                    <div class="grafico-corpo">
-                        <canvas id="faturamentoChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="graficosRosca">
-                    <div class="rosca card">
-                        <div class="grafico-titulo">
-                            <span>Frete Líquido por Faixa de Valor</span>
-                        </div>
-                        <div class="rosca-corpo">
-                            <div class="rosca-legenda" id="legendaFaixa"></div>
-                            <div class="rosca-grafico">
-                                <canvas id="faixaChart"></canvas>
+                        <div class="kpi-card card">
+                            <div class="kpi-icone">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <div class="kpi-texto">
+                                <span class="kpi-label">Fretes <span class="periodo" data-periodo="mes"></span></span>
+                                <span class="kpi-valor" id="kpiFretes">0</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="rosca card">
+                    <div class="faturamento card">
                         <div class="grafico-titulo">
-                            <span>Receita de Fretes por Cliente - Top 5</span>
+                            <i class="fa-solid fa-sack-dollar"></i>
+                            <div class="grafico-nome">
+                                <span>Faturamento Mensal</span>
+                                <span class="periodo" data-periodo="ano"></span>
+                            </div>
+                            <div class="faturamento-legenda" id="legendaFaturamento"></div>
                         </div>
-                        <div class="rosca-corpo">
-                            <div class="rosca-legenda" id="legendaCliente"></div>
-                            <div class="rosca-grafico">
-                                <canvas id="clienteChart"></canvas>
+                        <div class="grafico-corpo">
+                            <canvas id="faturamentoChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="graficosRosca">
+                        <div class="rosca card">
+                            <div class="grafico-titulo">
+                                <div class="grafico-nome">
+                                    <span>Frete Líquido por Faixa de Valor</span>
+                                    <span class="periodo" data-periodo="mes"></span>
+                                </div>
+                            </div>
+                            <div class="rosca-corpo">
+                                <div class="rosca-legenda" id="legendaFaixa"></div>
+                                <div class="rosca-grafico">
+                                    <canvas id="faixaChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rosca card">
+                            <div class="grafico-titulo">
+                                <div class="grafico-nome">
+                                    <span>Receita de Fretes por Cliente - Top 5</span>
+                                    <span class="periodo" data-periodo="mes"></span>
+                                </div>
+                            </div>
+                            <div class="rosca-corpo">
+                                <div class="rosca-legenda" id="legendaCliente"></div>
+                                <div class="rosca-grafico">
+                                    <canvas id="clienteChart"></canvas>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="veiculos-titulo">
-                    <i class="fa-solid fa-truck"></i>
-                    <span>Gasto por veículo</span>
-                </div>
-
-                <div class="filtros-veiculo">
-                    <div class="filtro">
-                        <label for="selectMarca">Marca</label>
-                        <select id="selectMarca">
-                            <option value="">Qualquer</option>
-                        </select>
+                <!-- Os custos vêm do kmrodado, que não tem data: esta seção é sempre o total -->
+                <section class="secao">
+                    <div class="secao-cabecalho">
+                        <div class="secao-titulo">
+                            <i class="fa-solid fa-truck"></i>
+                            <h2>Custos da frota</h2>
+                        </div>
+                        <p class="secao-nota">Total acumulado de todo o histórico. Não muda com o ano e o mês escolhidos acima.</p>
                     </div>
-                    <div class="filtro">
-                        <label for="selectModelo">Tipo</label>
-                        <select id="selectModelo">
-                            <option value="">Qualquer</option>
-                        </select>
+
+                    <div class="kpis-comercial">
+                        <div class="kpi-card card">
+                            <div class="kpi-icone">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="kpi-texto">
+                                <span class="kpi-label">Despesas</span>
+                                <span class="kpi-valor laranja" id="kpiDespesas">R$0,00</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card card">
+                            <div class="kpi-icone">
+                                <i class="fa-solid fa-money-bill-trend-up"></i>
+                            </div>
+                            <div class="kpi-texto">
+                                <span class="kpi-label">Rentabilidade</span>
+                                <span class="kpi-valor" id="kpiRentabilidade">R$0,00</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="filtro-botoes">
-                    <button type="button" class="botao-filtrar" id="btnFiltrarVeiculos">Filtrar</button>
-                    <a href="#" class="limpar-filtros" id="limparFiltros">Limpar filtros</a>
-                </div>
+                    <h3 class="secao-subtitulo">Gasto por veículo</h3>
 
-                <div class="lista-veiculos" id="listaVeiculos"></div>
+                    <div class="filtros">
+                        <div class="filtro">
+                            <label for="selectMarca">Marca</label>
+                            <select id="selectMarca">
+                                <option value="">Qualquer</option>
+                            </select>
+                        </div>
+                        <div class="filtro">
+                            <label for="selectModelo">Tipo</label>
+                            <select id="selectModelo">
+                                <option value="">Qualquer</option>
+                            </select>
+                        </div>
+                        <div class="filtro-acoes">
+                            <button type="button" class="botao-filtrar" id="btnFiltrarVeiculos">Filtrar</button>
+                            <a href="#" class="limpar-filtros" id="limparFiltros">Limpar filtros</a>
+                        </div>
+                    </div>
+
+                    <div class="lista-veiculos" id="listaVeiculos"></div>
+                </section>
 
             </div>
         </div>
@@ -160,7 +192,7 @@
     <script src="js/componentes/sidebar.js"></script>
     <script src="js/session.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/comercial.js?v=5"></script>
+    <script src="js/comercial.js?v=7"></script>
 </body>
 
 </html>

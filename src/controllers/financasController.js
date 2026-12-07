@@ -26,6 +26,21 @@ function lerAno(req, res) {
     return ano;
 }
 
+// Mesma ideia do lerAno: null quando a tela pede o ano inteiro, undefined se o mês for inválido.
+function lerMes(req, res) {
+    if (!req.query.mes || req.query.mes === "todos") {
+        return null;
+    }
+
+    var mes = Number(req.query.mes);
+
+    if (!Number.isInteger(mes) || mes < 1 || mes > 12) {
+        res.status(400).send("Mês inválido!");
+        return undefined;
+    }
+    return mes;
+}
+
 function responder(res, promessa) {
     promessa
         .then(function (resultado) {
@@ -45,7 +60,10 @@ function buscarKpis(req, res) {
     var ano = lerAno(req, res);
     if (ano === undefined) return;
 
-    responder(res, financasModel.buscarKpis(empresaId, ano).then(function (resultado) {
+    var mes = lerMes(req, res);
+    if (mes === undefined) return;
+
+    responder(res, financasModel.buscarKpis(empresaId, ano, mes).then(function (resultado) {
         var kpis = resultado[0];
         var despesas = Number(kpis.despesas);
 

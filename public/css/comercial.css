@@ -29,7 +29,61 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 .conteudo {
     display: flex;
     flex-direction: column;
+    gap: 40px;
+}
+
+/* A página tem duas seções: a que segue o filtro de período e a de custos, que é sempre o total */
+.secao {
+    display: flex;
+    flex-direction: column;
     gap: 20px;
+}
+
+.secao-cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.secao-titulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--azul);
+}
+
+.secao-titulo i {
+    font-size: 26rem;
+}
+
+.secao-titulo h2 {
+    margin: 0;
+    font-size: 24rem;
+    font-weight: 500;
+}
+
+.secao-nota {
+    margin: 0;
+    font-size: 14rem;
+    color: #7b8194;
+}
+
+.secao-subtitulo {
+    margin: 20px 0 0;
+    font-size: 18rem;
+    font-weight: 500;
+    color: var(--azul);
+}
+
+/* Período a que o número ou gráfico se refere, ao lado do título dele */
+.periodo {
+    font-size: 13rem;
+    font-weight: 400;
+    color: #7b8194;
+}
+
+.periodo:empty {
+    display: none;
 }
 
 .kpis-comercial {
@@ -81,6 +135,10 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 }
 
 .kpi-label {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
     font-size: 15rem;
     font-weight: 500;
     color: var(--cinza);
@@ -100,9 +158,17 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 .grafico-titulo {
     display: flex;
     align-items: center;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     margin-bottom: 16px;
     color: var(--cinza);
+}
+
+/* Nome do gráfico com o período logo abaixo */
+.grafico-nome {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .grafico-titulo i {
@@ -112,6 +178,23 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 .grafico-titulo span {
     font-size: 16rem;
     font-weight: 500;
+}
+
+.grafico-titulo .periodo {
+    font-size: 13rem;
+    font-weight: 400;
+}
+
+/* Legenda dos anos, só aparece quando o gráfico compara mais de um ano */
+.faturamento-legenda {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: auto;
+}
+
+.faturamento-legenda:empty {
+    display: none;
 }
 
 .grafico-corpo {
@@ -140,11 +223,19 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     color: var(--azul);
 }
 
-.filtro-linha {
+/* Os dois filtros da página usam a mesma linha: campos lado a lado e ações na altura dos campos */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+}
+
+.filtro-acoes {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
+    gap: 20px;
+    height: 44px;
 }
 
 .filtro select {
@@ -159,17 +250,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     background-color: var(--branco);
     border: 1px solid #c9ccd4;
     border-radius: 6px;
-}
-
-.filtros-periodo {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 20px;
-}
-
-.filtro #selectAno {
-    width: 120px;
 }
 
 .botao-filtrar {
@@ -192,7 +272,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 .graficosRosca {
     display: flex;
     gap: 20px;
-    margin-top: 20px;
 }
 
 .rosca {
@@ -209,13 +288,15 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     flex: 1;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 20px;
 }
 
+/* A legenda ocupa o que sobra ao lado do gráfico; nome comprido quebra de linha em vez de empurrar o gráfico */
 .rosca-legenda {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-width: 0;
     gap: 26px;
 }
 
@@ -244,35 +325,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     width: 196px;
     height: 196px;
     flex-shrink: 0;
-}
-
-.veiculos-titulo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 40px;
-    color: var(--azul);
-}
-
-.veiculos-titulo i {
-    font-size: 26rem;
-}
-
-.veiculos-titulo span {
-    font-size: 24rem;
-    font-weight: 500;
-}
-
-.filtros-veiculo {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.filtro-botoes {
-    display: flex;
-    align-items: center;
-    gap: 20px;
 }
 
 .limpar-filtros {
@@ -375,7 +427,12 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     }
 
     .rosca-corpo {
+        flex-wrap: wrap;
         justify-content: center;
+    }
+
+    .rosca-legenda {
+        flex: 0 1 auto;
     }
 
     .veiculo {

@@ -11,22 +11,32 @@ function parametrosComAno(empresaId, ano) {
     return ano ? [empresaId, ano] : [empresaId];
 }
 
-// Receita e quantidade de fretes seguem o ano escolhido.
+// Mesmo raciocínio para o mês: sem mês (opção "Ano inteiro"), não filtra
+function filtroMes(coluna, mes) {
+    return mes ? `AND MONTH(${coluna}) = ?` : "";
+}
+
+function parametrosDoPeriodo(empresaId, ano, mes) {
+    return mes ? parametrosComAno(empresaId, ano).concat([mes]) : parametrosComAno(empresaId, ano);
+}
+
+// Receita e quantidade de fretes seguem o ano e o mês escolhidos.
 // As despesas vêm do kmrodado, que não tem data, então são sempre o total;
 // por isso a receita total também vem aqui, para a rentabilidade comparar total com total.
-function buscarKpis(empresaId, ano) {
+function buscarKpis(empresaId, ano, mes) {
+    var periodo = `${filtroAno("dataFrete", ano)} ${filtroMes("dataFrete", mes)}`;
     var instrucaoSql = `
         SELECT
-            (SELECT COALESCE(SUM(valorFrete), 0) FROM frete WHERE idEmpresa = ? ${filtroAno("dataFrete", ano)}) AS receitaBruta,
-            (SELECT COUNT(idFrete) FROM frete WHERE idEmpresa = ? ${filtroAno("dataFrete", ano)}) AS qtdFretes,
+            (SELECT COALESCE(SUM(valorFrete), 0) FROM frete WHERE idEmpresa = ? ${periodo}) AS receitaBruta,
+            (SELECT COUNT(idFrete) FROM frete WHERE idEmpresa = ? ${periodo}) AS qtdFretes,
             (SELECT COALESCE(SUM(valorFrete), 0) FROM frete WHERE idEmpresa = ?) AS receitaTotal,
             (SELECT ${SOMA_GASTOS}
                 FROM kmrodado AS k
                 JOIN veiculo AS v ON v.idVeiculo = k.idVeiculo
                 WHERE v.empresaId = ?) AS despesas;
     `;
-    var parametros = parametrosComAno(empresaId, ano)
-        .concat(parametrosComAno(empresaId, ano))
+    var parametros = parametrosDoPeriodo(empresaId, ano, mes)
+        .concat(parametrosDoPeriodo(empresaId, ano, mes))
         .concat([empresaId, empresaId]);
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -45,13 +55,14 @@ function buscarAnos(empresaId) {
     return database.executar(instrucaoSql, [empresaId]);
 }
 
+// Vem separado por ano para a tela conseguir comparar os anos lado a lado em "Todos os anos"
 function buscarFaturamentoMensal(empresaId, ano) {
     var instrucaoSql = `
-        SELECT MONTH(dataFrete) AS mes, COALESCE(SUM(valorFrete), 0) AS faturamento
+        SELECT YEAR(dataFrete) AS ano, MONTH(dataFrete) AS mes, COALESCE(SUM(valorFrete), 0) AS faturamento
         FROM frete
         WHERE idEmpresa = ? ${filtroAno("dataFrete", ano)}
-        GROUP BY MONTH(dataFrete)
-        ORDER BY mes;
+        GROUP BY YEAR(dataFrete), MONTH(dataFrete)
+        ORDER BY ano, mes;
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql, parametrosComAno(empresaId, ano));
