@@ -41,7 +41,6 @@ function cadastrar(req, res) {
     var razao = req.body.razaoServer;
     var nomeFantasia = req.body.nomeFantasiaServer;
     var emailEmpresa = req.body.emailEmpresaServer;
-    var senhaEmpresa = req.body.senhaEmpresaServer;
     var telefoneEmpresa = req.body.telefoneEmpresaServer;
 
     // Endereço
@@ -74,8 +73,6 @@ function cadastrar(req, res) {
         res.status(400).send("Nome Fantasia inválido!");
     } else if (!emailEmpresa || !emailEmpresa.includes("@") || !emailEmpresa.includes(".")) {
         res.status(400).send("E-mail de empresa inválido!");
-    } else if (!senhaEmpresa || senhaEmpresa.length < 6) {
-        res.status(400).send("Senha da empresa deve ter no mínimo 6 caracteres!");
     } else if (!telefoneEmpresa || (telEmpresaLimpo.length !== 10 && telEmpresaLimpo.length !== 11)) {
         res.status(400).send("Telefone da empresa inválido! Insira DDD + número.");
     } else if (!cep || cepLimpo.length !== 8) {
@@ -100,7 +97,7 @@ function cadastrar(req, res) {
         res.status(400).send("Senha do responsável deve ter no mínimo 6 caracteres!");
     } else {
         usuarioModel.cadastrar(
-            cnpj, razao, nomeFantasia, emailEmpresa, telefoneEmpresa, senhaEmpresa,
+            cnpj, razao, nomeFantasia, emailEmpresa, telefoneEmpresa,
             cep, logradouro, numero, complemento, bairro, cidade,
             cpf, nomeResponsavel, emailResponsavel, telefoneResponsavel, senhaResponsavel
         ).then(

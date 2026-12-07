@@ -10,7 +10,7 @@ function autenticar(email, senha) {
 }
 
 function cadastrar(
-    cnpj, razao, nomeFantasia, emailEmpresa, telefoneEmpresa, senhaEmpresa,
+    cnpj, razao, nomeFantasia, emailEmpresa, telefoneEmpresa,
     cep, logradouro, numero, complemento, bairro, cidade,
     cpf, nomeResponsavel, emailResponsavel, telefoneResponsavel, senhaResponsavel
 ) {
