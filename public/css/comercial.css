@@ -61,8 +61,8 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 /* Período a que o número ou gráfico se refere, ao lado do título dele */
 .periodo {
     font-size: 13rem;
-    font-weight: 400;
-    color: #7b8194;
+    font-weight: 500;
+    color: var(--laranja);
 }
 
 .periodo:empty {
@@ -165,7 +165,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
 .grafico-titulo .periodo {
     font-size: 13rem;
-    font-weight: 400;
 }
 
 /* Legenda dos anos, só aparece quando o gráfico compara mais de um ano */
