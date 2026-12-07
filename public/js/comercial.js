@@ -15,7 +15,7 @@ const anoAtual = new Date().getFullYear();
 let anoSelecionado = anoAtual;
 
 const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const faixas = ['Até 5 mil', '5-20 mil', '20-50 mil', 'Acima de 50 mil'];
+const faixas = ['Até 1 mil', '1-2 mil', '2-3 mil', '3-4 mil', 'Acima de 4 mil'];
 
 let dadosFaixas = null;
 let dadosClientes = null;
@@ -249,7 +249,7 @@ function plotarFaixas(mes) {
 
     const nomes = [];
     const valores = [];
-    const coresFaixas = [corLaranja, corAmarelo, corAzulEscuro, corVerdeAgua];
+    const coresFaixas = [corLaranja, corAmarelo, corAzulEscuro, corVerdeAgua, corAzul];
     const cores = [];
 
     faixas.forEach(function (faixa, i) {

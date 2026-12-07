@@ -45,10 +45,11 @@ function buscarFretesPorFaixa(empresaId, ano) {
         SELECT
             MONTH(dataFrete) AS mes,
             CASE
-                WHEN valorFrete <= 5000 THEN 'Até 5 mil'
-                WHEN valorFrete <= 20000 THEN '5-20 mil'
-                WHEN valorFrete <= 50000 THEN '20-50 mil'
-                ELSE 'Acima de 50 mil'
+                WHEN valorFrete <= 1000 THEN 'Até 1 mil'
+                WHEN valorFrete <= 2000 THEN '1-2 mil'
+                WHEN valorFrete <= 3000 THEN '2-3 mil'
+                WHEN valorFrete <= 4000 THEN '3-4 mil'
+                ELSE 'Acima de 4 mil'
             END AS faixa,
             COUNT(idFrete) AS qtdFretes
         FROM frete
