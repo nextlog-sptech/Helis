@@ -354,17 +354,9 @@ function criarCardVeiculo(veiculo) {
     valorGasto.textContent = formatarReais(veiculo.gastoTotal);
     gasto.appendChild(valorGasto);
 
-    const divImg = document.createElement('div');
-    divImg.className = 'veiculo-img';
-    const img = document.createElement('img');
-    img.src = 'assets/imgs/Truck.png';
-    img.alt = '';
-    divImg.appendChild(img);
-
     card.appendChild(nome);
     card.appendChild(placa);
     card.appendChild(gasto);
-    card.appendChild(divImg);
     return card;
 }
 
