@@ -1,5 +1,8 @@
 var freteModel = require("../models/freteModel");
 
+var FRETES_POR_PAGINA = 50;
+var STATUS_PADRAO = "Concluído";
+
 function validarEmpresa(req, res) {
     var empresaId = Number(req.params.empresaId || req.query.empresaId);
 
@@ -14,9 +17,44 @@ function listar(req, res) {
     var empresaId = validarEmpresa(req, res);
     if (empresaId === null) return;
 
-    freteModel.listar(empresaId)
-        .then(function (resultado) {
-            res.status(200).json(resultado);
+    var pagina = Number(req.query.pagina) || 1;
+    if (!Number.isInteger(pagina) || pagina < 1) {
+        res.status(400).json({ erro: "Página inválida!" });
+        return;
+    }
+
+    var formatoData = /^\d{4}-\d{2}-\d{2}$/;
+    var inicio = req.query.inicio || "";
+    var fim = req.query.fim || "";
+    if ((inicio && !formatoData.test(inicio)) || (fim && !formatoData.test(fim))) {
+        res.status(400).json({ erro: "Data inválida! Use o formato AAAA-MM-DD." });
+        return;
+    }
+
+    var filtros = {
+        busca: String(req.query.busca || "").trim().slice(0, 60),
+        inicio: inicio,
+        fim: fim
+    };
+
+    // Todo frete vem do banco como 'Concluído'; qualquer outro status não tem resultado
+    var status = req.query.status || "";
+    if (status && status !== STATUS_PADRAO) {
+        res.status(200).json({ fretes: [], total: 0, pagina: 1, porPagina: FRETES_POR_PAGINA });
+        return;
+    }
+
+    Promise.all([
+        freteModel.contar(empresaId, filtros),
+        freteModel.listar(empresaId, filtros, FRETES_POR_PAGINA, (pagina - 1) * FRETES_POR_PAGINA)
+    ])
+        .then(function (resultados) {
+            res.status(200).json({
+                fretes: resultados[1],
+                total: Number(resultados[0][0].total),
+                pagina: pagina,
+                porPagina: FRETES_POR_PAGINA
+            });
         })
         .catch(function (erro) {
             console.log("Erro ao buscar fretes:", erro);

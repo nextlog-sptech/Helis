@@ -1,4 +1,7 @@
 var fretes = [];
+var totalFretes = 0;
+var paginaFretes = 1;
+var fretesPorPagina = 50;
 var botaoDetalhes;
 var empresaId = sessionStorage.EMPRESA_ID;
 
@@ -19,8 +22,40 @@ function dinheiro(valor) {
     return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+// Desenha só a página atual; os filtros e a paginação são feitos no servidor
 function renderizarTabela() {
-    var busca = document.getElementById('busca').value.trim().toLowerCase();
+    var linhas = [];
+
+    for (var i = 0; i < fretes.length; i++) {
+        var frete = fretes[i];
+        var responsavelOuDestino = frete.destinatario || frete.responsavel || '-';
+        var veiculoInfo = frete.placa ? `${frete.placa} (${frete.marca || ''})` : '';
+
+        linhas.push(`<tr>
+            <td>#${frete.id}<small>NF ${frete.documento || '-'}</small></td>
+            <td>${frete.origem || '-'}<small>→ ${frete.destino || '-'}</small></td>
+            <td>${responsavelOuDestino}<small>${veiculoInfo}</small></td>
+            <td>${dinheiro(frete.valor)}</td>
+            <td>${dataFormatada(frete.previsao || frete.saida)}</td>
+            <td>${frete.status || 'Concluído'}</td>
+            <td><button class="btn-limpar" onclick="mostrarDetalhes(${i}, this)">Detalhes</button></td>
+        </tr>`);
+    }
+
+    document.getElementById('lista').innerHTML = linhas.join('');
+    document.getElementById('quantidade').textContent = totalFretes.toLocaleString('pt-BR');
+    document.getElementById('sem-resultado').hidden = fretes.length > 0;
+    document.getElementById('detalhes').hidden = true;
+
+    var totalPaginas = Math.max(1, Math.ceil(totalFretes / fretesPorPagina));
+    document.getElementById('pagina-info').textContent = 'Página ' + paginaFretes + ' de ' + totalPaginas;
+    document.getElementById('pagina-anterior').disabled = paginaFretes <= 1;
+    document.getElementById('pagina-proxima').disabled = paginaFretes >= totalPaginas;
+    document.getElementById('paginacao').hidden = totalFretes === 0;
+}
+
+function carregarFretes(pagina) {
+    var busca = document.getElementById('busca').value.trim();
     var status = document.getElementById('status').value;
     var inicio = document.getElementById('inicio').value;
     var fim = document.getElementById('fim').value;
@@ -31,57 +66,19 @@ function renderizarTabela() {
         return;
     }
 
-    var lista = document.getElementById('lista');
-    lista.innerHTML = '';
-    var quantidade = 0;
-
-    for (var i = 0; i < fretes.length; i++) {
-        var frete = fretes[i];
-        var dataSaida = frete.saida ? (frete.saida.includes('T') ? frete.saida.split('T')[0] : frete.saida) : '';
-        var texto = (
-            (frete.id || '') + ' ' +
-            (frete.documento || '') + ' ' +
-            (frete.origem || '') + ' ' +
-            (frete.destino || '') + ' ' +
-            (frete.destinatario || '') + ' ' +
-            (frete.placa || '')
-        ).toLowerCase();
-
-        var condBusca = !busca || texto.includes(busca);
-        var condStatus = !status || status === frete.status;
-        var condInicio = !inicio || (dataSaida && dataSaida >= inicio);
-        var condFim = !fim || (dataSaida && dataSaida <= fim);
-
-        if (condBusca && condStatus && condInicio && condFim) {
-            var responsavelOuDestino = frete.destinatario || frete.responsavel || '-';
-            var veiculoInfo = frete.placa ? `${frete.placa} (${frete.marca || ''})` : '';
-
-            lista.innerHTML += `<tr>
-                <td>#${frete.id}<small>NF ${frete.documento || '-'}</small></td>
-                <td>${frete.origem || '-'}<small>→ ${frete.destino || '-'}</small></td>
-                <td>${responsavelOuDestino}<small>${veiculoInfo}</small></td>
-                <td>${dinheiro(frete.valor)}</td>
-                <td>${dataFormatada(frete.previsao || frete.saida)}</td>
-                <td>${frete.status || 'Concluído'}</td>
-                <td><button class="btn-limpar" onclick="mostrarDetalhes(${i}, this)">Detalhes</button></td>
-            </tr>`;
-            quantidade++;
-        }
-    }
-
-    document.getElementById('quantidade').textContent = quantidade;
-    document.getElementById('sem-resultado').hidden = quantidade > 0;
-    document.getElementById('detalhes').hidden = true;
-}
-
-function carregarFretes() {
     if (!empresaId) {
-        console.warn('ID da empresa não encontrado na sessão. Usando dados locais de exemplo.');
+        console.warn('ID da empresa não encontrado na sessão.');
         renderizarTabela();
         return;
     }
 
-    fetch(`/fretes/${empresaId}`)
+    var parametros = new URLSearchParams({ pagina: pagina || 1 });
+    if (busca) parametros.set('busca', busca);
+    if (status) parametros.set('status', status);
+    if (inicio) parametros.set('inicio', inicio);
+    if (fim) parametros.set('fim', fim);
+
+    fetch(`/fretes/${empresaId}?${parametros.toString()}`)
         .then(function (resposta) {
             if (resposta.ok) {
                 return resposta.json();
@@ -90,23 +87,32 @@ function carregarFretes() {
             }
         })
         .then(function (dados) {
-            fretes = dados;
+            fretes = dados.fretes;
+            totalFretes = dados.total;
+            paginaFretes = dados.pagina;
+            fretesPorPagina = dados.porPagina;
             renderizarTabela();
         })
         .catch(function (erro) {
             console.error('Falha ao obter fretes da API:', erro);
             document.getElementById('erro').textContent = 'Erro ao carregar dados do servidor.';
+            fretes = [];
+            totalFretes = 0;
             renderizarTabela();
         });
 }
 
+function mudarPagina(passo) {
+    carregarFretes(paginaFretes + passo);
+}
+
 function listarFretes() {
-    renderizarTabela();
+    carregarFretes(1);
 }
 
 function limparFiltros() {
     document.getElementById('form-filtros').reset();
-    renderizarTabela();
+    carregarFretes(1);
 }
 
 function mostrarDetalhes(indice, botao) {
@@ -137,7 +143,7 @@ function fecharDetalhes() {
 
 document.getElementById('form-filtros').addEventListener('submit', function (evento) {
     evento.preventDefault();
-    renderizarTabela();
+    carregarFretes(1);
 });
 
-carregarFretes();
+carregarFretes(1);
