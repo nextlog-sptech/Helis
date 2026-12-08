@@ -334,6 +334,14 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     border-radius: 20px;
 }
 
+/* Com a paginação à mostra, a página termina nela, que fica no centro e não chega no botão do BobIA;
+   a folga maior do global.css só faz falta em tela estreita ou quando a lista termina num cartão */
+@media (min-width: 701px) {
+    main .main-posLogin .conteudo:has(.paginacao:not([hidden])) {
+        padding-bottom: 50px;
+    }
+}
+
 /* Paginação da lista de veículos: mesmos botões do filtro, só que vazados */
 .paginacao {
     display: flex;
