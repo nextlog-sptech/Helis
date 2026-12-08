@@ -220,7 +220,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     height: 46px;
 }
 
-/* Campos no mesmo padrão dos filtros da tela de Veículos */
+/* Campos arredondados e com a seta da tela de Veículos, com o mesmo contorno dos cartões da página */
 .filtro select,
 .filtro input {
     width: 200px;
@@ -229,10 +229,13 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     box-sizing: border-box;
     font-family: 'Lexend Deca', sans-serif;
     font-size: 15rem;
-    color: var(--azulEscuro);
+    font-weight: 500;
+    /* mesma cor e peso dos nomes dos indicadores (Receita Bruta, Fretes) */
+    color: var(--cinza);
     background-color: var(--branco);
-    border: 1px solid var(--fundo);
+    border: 1px solid var(--branco);
     border-radius: 10px;
+    box-shadow: 0 0px 2.9px 1px rgba(0, 0, 0, 0.06);
 }
 
 .filtro select:focus,
@@ -243,7 +246,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 .filtro select {
     appearance: none;
     padding: 0 40px 0 16px;
-    font-weight: 500;
     cursor: pointer;
     /* seta feita com gradientes para usar a variável de cor */
     background-image:
@@ -258,17 +260,19 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     position: relative;
 }
 
+/* a lupa fica na direita, no lugar onde os outros campos têm a seta */
 .filtro-busca i {
     position: absolute;
-    left: 16px;
+    right: 16px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 17rem;
-    color: var(--cinza);
+    font-size: 15rem;
+    color: var(--azulEscuro);
+    pointer-events: none;
 }
 
 .filtro-busca input {
-    padding: 0 16px 0 44px;
+    padding: 0 44px 0 16px;
 }
 
 .filtro-busca input::placeholder {
