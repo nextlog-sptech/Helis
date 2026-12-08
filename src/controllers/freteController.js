@@ -1,6 +1,6 @@
 var freteModel = require("../models/freteModel");
 
-var FRETES_POR_PAGINA = 50;
+var FRETES_POR_PAGINA = 20;
 var STATUS_PADRAO = "Concluído";
 
 function validarEmpresa(req, res) {

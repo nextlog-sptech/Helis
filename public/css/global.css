@@ -276,6 +276,8 @@
      .conteudo {
          width: 100%;
          margin-top: 30px;
+         /* espaço no fim da página para o botão flutuante do BobIA (60px + 30px da borda) não cobrir o último item */
+         padding-bottom: 110px;
      }
  }
 

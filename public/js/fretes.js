@@ -1,7 +1,7 @@
 var fretes = [];
 var totalFretes = 0;
 var paginaFretes = 1;
-var fretesPorPagina = 50;
+var fretesPorPagina = 20;
 var botaoDetalhes;
 var empresaId = sessionStorage.EMPRESA_ID;
 
