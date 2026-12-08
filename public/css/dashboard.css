@@ -33,85 +33,183 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     gap: 20px;
 }
 
-/* ===== KPIs ===== */
+/* ===== Indicadores ===== */
 .kpis {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    align-items: stretch;
     width: 100%;
-    height: 110px;
+    padding: 22px 0;
 }
 
-/* cada KPI ocupa uma fatia igual, alinhado à esquerda */
+/* cada indicador ocupa uma fatia igual, alinhado à esquerda */
 .kpi {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    height: 60%;
+    gap: 14px;
     padding: 0 22px;
 }
 
-/* linha divisória entre os KPIs */
+/* linha divisória entre os indicadores */
 .kpi+.kpi {
     border-left: 1px solid #d9dce3;
 }
 
-.card h3,
-.card a {
-    margin: 0;
+.kpi-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    color: #7b8194;
 }
 
-.card h3 {
-    font-size: 22px;
+.kpi-icone i {
+    font-size: 26rem;
+}
+
+.kpi-icone.circulo {
+    width: 36px;
+    height: 36px;
+    margin: 0 4px;
+    border: 1.5px solid #7b8194;
+    border-radius: 50%;
+}
+
+.kpi-icone.circulo i {
+    font-size: 18rem;
+}
+
+/* nome, período colado embaixo dele e o valor */
+.kpi-texto {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20rem;
     font-weight: 500;
+    line-height: 1.2;
     color: var(--cinza);
 }
 
-.card a {
-    font-size: 33px;
+/* Ícone de informação: ao passar o mouse (ou focar pelo teclado/toque) abre a explicação do indicador */
+.info {
+    display: inline-flex;
+    cursor: help;
+    outline: none;
+}
+
+.info i {
+    font-size: 14rem;
+    color: var(--cinza);
+}
+
+.info:hover i,
+.info:focus i {
+    color: var(--azul);
+}
+
+/* painel cinza escuro com texto branco, parecido com as caixinhas que os gráficos abrem ao passar o mouse;
+   abre logo abaixo do nome, alinhada com o começo do texto, para nunca sair da tela no celular */
+.info-texto {
+    display: none;
+    position: absolute;
+    top: 30px;
+    left: 0;
+    z-index: 5;
+    width: 260px;
+    padding: 8px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #fff;
+    background-color: #3d4452;
+    border-radius: 6px;
+}
+
+.info:hover .info-texto,
+.info:focus .info-texto {
+    display: block;
+}
+
+.kpi-texto .periodo {
+    font-size: 12rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--cinza);
+}
+
+/* Período a que o número ou a tabela se refere, ao lado do nome */
+.periodo {
+    font-size: 13rem;
+    font-weight: 500;
+    color: var(--laranja);
+}
+
+.periodo:empty {
+    display: none;
+}
+
+.kpi-valor {
+    margin-top: 6px;
+    font-size: 28rem;
     font-weight: 600;
     line-height: 1.1;
     color: var(--azul);
 }
 
-.card .img {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
+.kpi-valor.laranja {
+    color: var(--laranja);
+}
+
+/* triângulo de subida ou queda ao lado do número */
+.kpi-seta {
+    margin-left: 8px;
+    font-size: 22rem;
+    color: var(--azul);
+}
+
+.kpi-seta.queda {
+    color: var(--laranja);
+}
+
+/* Números que dão contexto ao valor principal, na direita do indicador:
+   os nomes começam todos no mesmo ponto e os valores terminam todos no mesmo ponto */
+.kpi-detalhes {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-left: auto;
     flex-shrink: 0;
-    box-sizing: border-box;
-    border: 1.5px solid #7b8194;
-    border-radius: 50%;
-    color: #7b8194;
 }
 
-.card .img i {
-    font-size: 18px;
+.kpi-detalhes:empty {
+    display: none;
 }
 
-.card .img1,
-.card .img2,
-.card .img3,
-.card .img4 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    box-sizing: border-box;
-    color: #7b8194;
+.kpi-detalhe {
+    font-size: 13rem;
+    color: var(--cinza);
+    white-space: nowrap;
 }
 
-.card .img1 i,
-.card .img2 i,
-.card .img3 i,
-.card .img4 i {
-    font-size: 26px;
+.kpi-detalhe-valor {
+    font-size: 13rem;
+    font-weight: 500;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--cinza);
 }
 
 /* ===== Linha 1: tabela (825 x 475) + fretes por estado (622 x 475) ===== */
@@ -126,7 +224,8 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     flex-direction: column;
     flex: 825 1 0;
     min-width: 0;
-    min-height: 475px;
+    /* altura fixa: os 15 fretes rolam dentro do cartão */
+    height: 475px;
     padding: 24px 28px;
 }
 
@@ -160,6 +259,29 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     font-weight: 500;
 }
 
+/* nome com o período ou a explicação logo abaixo */
+.grafico-nome {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* a explicação fica colada no nome e bem menor que ele, para a diferença de tamanho aparecer */
+.tabela-titulo .grafico-nome > span:first-child,
+.grafico-titulo .grafico-nome > span:first-child,
+.rosca-titulo .grafico-nome > span:first-child {
+    line-height: 1.2;
+}
+
+.tabela-titulo .grafico-nota,
+.grafico-titulo .grafico-nota,
+.rosca-titulo .grafico-nota {
+    font-size: 12rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--cinza);
+}
+
 /* O Chart.js desenha dentro do canvas; esta div só define o espaço */
 .grafico-corpo {
     position: relative;
@@ -169,45 +291,60 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
 /* ===== Tabela ===== */
 .tabela-scroll {
-    overflow-x: auto;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    /* folga entre os valores e a barra de rolagem */
+    padding-right: 22px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--azulEscuro) transparent;
 }
 
 .tabela table {
     width: 100%;
-    min-width: 480px;
+    min-width: 440px;
     table-layout: fixed;
     border-collapse: collapse;
 }
 
+/* cabeçalho no padrão dos rótulos do site: menor e cinza, parado no topo enquanto a lista rola */
 .tabela th {
-    padding: 8px 0;
-    font-family: 'Inter', sans-serif;
-    font-size: 14rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    text-align: center;
-    color: var(--texto);
+    position: sticky;
+    top: 0;
+    padding: 0 6px 10px;
+    font-size: 13rem;
+    font-weight: 500;
+    text-align: left;
+    color: var(--azulEscuro);
+    background-color: var(--branco);
+    box-shadow: inset 0 -1px 0 var(--fundo);
 }
 
 .tabela td {
-    height: 55px;
+    height: 44px;
     padding: 0 6px;
-    font-size: 15rem;
-    text-align: center;
+    font-size: 14rem;
+    text-align: left;
     color: var(--cinza);
+    border-bottom: 1px solid var(--fundo);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.tabela tr:last-child td {
+    border-bottom: none;
+}
+
+/* o destino fica com o que sobra; data e valor têm largura fixa para ficarem perto um do outro */
 .tabela th:first-child,
 .tabela td:first-child {
-    width: 30%;
     padding-left: 0;
-    text-align: left;
+}
+
+.tabela td:first-child {
     font-family: 'Inter', sans-serif;
     font-weight: 600;
-    color: var(--texto);
 }
 
 .tabela th:nth-child(2),
@@ -217,19 +354,37 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
 .tabela th:nth-child(3),
 .tabela td:nth-child(3) {
-    width: 24%;
+    width: 92px;
 }
 
 .tabela th:nth-child(4),
 .tabela td:nth-child(4) {
-    width: 20%;
+    width: 98px;
+    padding-right: 0;
+    text-align: right;
 }
 
-/* O ".card a" define fonte grande e azul, então sobrescrevo aqui */
+.tabela td:nth-child(4) {
+    font-weight: 600;
+    color: var(--azul);
+}
+
+.tabela-marca {
+    font-size: 14rem;
+}
+
+.tabela td.tabela-aviso {
+    text-align: center;
+    font-family: 'Lexend Deca', sans-serif;
+    font-weight: 400;
+    color: var(--cinza);
+}
+
 .tabela .ver-mais {
-    margin-top: auto;
+    /* termina na mesma linha da coluna de valor: a folga da tabela (22px) mais a barra de rolagem fina (10px) */
+    margin: auto 32px 0 0;
     align-self: flex-end;
-    padding-top: 10px;
+    padding-top: 14px;
     font-size: 16rem;
     font-weight: 500;
     line-height: 1;
@@ -241,14 +396,14 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     text-decoration: underline;
 }
 
-/* ===== Linha 2: tipos de baú (387 x 290) + região (387 x 290) + período ===== */
+/* ===== Linha 2: fretes por tipo de baú (387 x 290) + cidades de destino (387 x 290) + período ===== */
 .graficosAbaixo {
     display: flex;
     gap: 20px;
 }
 
 .graficosAbaixo .rosca {
-    flex: 0 1 387px;
+    flex: 0 1 380px;
     min-width: 0;
     min-height: 290px;
     display: flex;
@@ -256,7 +411,13 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     padding: 20px 24px;
 }
 
-.graficosAbaixo .periodo {
+/* o cartão das cidades é um pouco mais largo que o do baú; as larguras são as menores em que
+   a descrição de cada um cabe numa linha só e a rosca fica ao lado da legenda */
+.graficosAbaixo .rosca.cidades {
+    flex-basis: 410px;
+}
+
+.graficosAbaixo .periodo-card {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -265,7 +426,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     padding: 20px 24px;
 }
 
-.graficosAbaixo .periodo .grafico-titulo {
+.graficosAbaixo .periodo-card .grafico-titulo {
     margin-bottom: 10px;
 }
 
@@ -277,12 +438,13 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     color: var(--cinza);
 }
 
+/* mesmo tamanho dos títulos dos outros cartões */
 .rosca-titulo i {
-    font-size: 28rem;
+    font-size: 26rem;
 }
 
 .rosca-titulo span {
-    font-size: 22rem;
+    font-size: 18rem;
     font-weight: 500;
 }
 
@@ -302,9 +464,10 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     gap: 28px;
 }
 
-/* 5 regiões: gap menor para o card não passar de 290px */
-.rosca-regiao .rosca-legenda {
-    gap: 12px;
+/* cidades de destino: o gráfico de barras ocupa o que sobra abaixo do título */
+.cidades .grafico-corpo {
+    min-height: 190px;
+    margin-top: 12px;
 }
 
 .legenda-item {
@@ -318,6 +481,18 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     font-size: 14rem;
     font-weight: 600;
     color: #3d4452;
+}
+
+/* nome com o percentual e, embaixo, a quantidade */
+.legenda-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.legenda-quantidade {
+    font-size: 13rem;
+    color: var(--cinza);
 }
 
 .bolinha {
@@ -359,23 +534,55 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
 
 /* ===== Responsivo ===== */
-@media (max-width: 1200px) {
+/* abaixo desta largura o gráfico de período ficava espremido ao lado dos outros dois: ele desce para uma linha só dele */
+@media (max-width: 1760px) {
+    /* a tabela fica estreita: a coluna do veículo mostra só a placa e o destino ganha o espaço */
+    .tabela-marca {
+        display: none;
+    }
+
+    .tabela th:nth-child(2),
+    .tabela td:nth-child(2) {
+        width: 84px;
+    }
+
+    .graficosAbaixo {
+        flex-wrap: wrap;
+    }
+
+    .graficosAbaixo .rosca {
+        flex: 9 1 0;
+    }
+
+    .graficosAbaixo .rosca.cidades {
+        flex: 11 1 0;
+    }
+
+    .graficosAbaixo .periodo-card {
+        flex: 1 1 100%;
+    }
+}
+
+/* com a sidebar aberta, abaixo desta largura os três indicadores não cabem lado a lado com os detalhes à direita: vira um por linha */
+@media (max-width: 1800px) {
     .kpis {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        height: auto;
-        padding: 10px 0;
+        flex-direction: column;
+        padding: 8px 0;
     }
 
     .kpi {
-        height: auto;
-        padding: 12px 22px;
+        padding: 14px 22px;
     }
 
     .kpi+.kpi {
+        margin: 0 22px;
+        padding: 14px 0;
         border-left: none;
+        border-top: 1px solid #d9dce3;
     }
+}
 
+@media (max-width: 1200px) {
     .graficoEhTabela,
     .graficosAbaixo {
         flex-wrap: wrap;
@@ -383,11 +590,12 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
     .tabela,
     .estado,
-    .graficosAbaixo .periodo {
+    .graficosAbaixo .periodo-card {
         flex: 1 1 100%;
     }
 
-    .graficosAbaixo .rosca {
+    .graficosAbaixo .rosca,
+    .graficosAbaixo .rosca.cidades {
         flex: 1 1 calc(50% - 10px);
     }
 
@@ -395,42 +603,38 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
         min-height: 400px;
     }
 
-    .graficosAbaixo .periodo {
+    .graficosAbaixo .periodo-card {
         min-height: 300px;
     }
 }
 
 @media (max-width: 800px) {
     .kpi {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 6px;
-        padding: 14px 18px;
+        padding: 14px 16px;
     }
 
-    .kpi h3 {
-        font-size: 14px;
+    .kpi+.kpi {
+        margin: 0 16px;
     }
 
-    .kpi a {
-        font-size: 20px;
+    .kpi-valor {
+        font-size: 24rem;
+    }
+}
+
+/* no celular os detalhes não cabem ao lado do valor e descem para baixo dele */
+@media (max-width: 480px) {
+    .kpi {
+        flex-wrap: wrap;
     }
 
-    .card .img1,
-    .card .img2,
-    .card .img3,
-    .card .img4 {
-        width: 32px;
-        height: 32px;
+    .kpi-detalhes {
+        justify-content: start;
+        margin-left: 58px;
     }
+}
 
-    .card .img1 i,
-    .card .img2 i,
-    .card .img3 i,
-    .card .img4 i {
-        font-size: 22px;
-    }
+@media (max-width: 800px) {
 
     .graficoEhTabela {
         flex-direction: column;
@@ -442,6 +646,15 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
         flex: 1 1 auto;
         min-height: auto;
         padding: 20px 16px;
+    }
+
+    .tabela {
+        height: 420px;
+    }
+
+    /* no celular as barras das cidades precisam da largura toda, então cada cartão fica numa linha */
+    .graficosAbaixo .rosca.cidades {
+        flex: 1 1 100%;
     }
 
     .tabela-titulo i,
@@ -464,12 +677,12 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
         padding: 16px 12px;
     }
 
-    .graficosAbaixo .periodo {
+    .graficosAbaixo .periodo-card {
         flex: 1 1 100%;
         padding: 20px 16px;
     }
 
-    .graficosAbaixo .periodo .grafico-corpo {
+    .graficosAbaixo .periodo-card .grafico-corpo {
         min-height: 240px;
     }
 

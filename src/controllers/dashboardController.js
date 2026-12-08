@@ -35,6 +35,26 @@ function buscarFretesPorEstado(req, res) {
     });
 }
 
+function buscarFretesPorCidade(req, res) {
+  var empresaId = validarEmpresa(req, res);
+  if (empresaId == null) return;
+
+  var limite = Number(req.query.limite) || 5;
+  if (!Number.isInteger(limite) || limite < 1 || limite > 20) {
+    res.status(400).send("A quantidade de cidades deve estar entre 1 e 20!");
+    return;
+  }
+
+  dashboardModel
+    .buscarFretesPorCidade(empresaId, limite)
+    .then(function (resultado) {
+      res.status(200).json(resultado);
+    })
+    .catch(function (erro) {
+      tratarErro(res, erro);
+    });
+}
+
 function buscarFretesPorPeriodo(req, res) {
   var empresaId = validarEmpresa(req, res);
   if (empresaId == null) return;
@@ -88,14 +108,14 @@ async function buscarKpis(req, res) {
   if (empresaId == null) return;
   try {
     const kpis = await dashboardModel.kpis(empresaId);
-    console.log(kpis);
-    res.status(200).json({tMedio:kpis[0],custoManun:kpis[1]});
+    res.status(200).json(kpis);
   } catch (e) {
     tratarErro(res, e);
   }
 }
 module.exports = {
   buscarFretesPorEstado,
+  buscarFretesPorCidade,
   buscarFretesPorPeriodo,
   buscarTiposBau,
   buscarFretesPorRegiao,
