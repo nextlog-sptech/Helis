@@ -200,7 +200,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 }
 
 .filtro label {
-    font-size: 13rem;
+    font-size: 14rem;
     font-weight: 500;
     color: var(--azul);
 }
@@ -217,21 +217,62 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     display: flex;
     align-items: center;
     gap: 20px;
-    height: 44px;
+    height: 46px;
+}
+
+/* Campos no mesmo padrão dos filtros da tela de Veículos */
+.filtro select,
+.filtro input {
+    width: 200px;
+    max-width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    font-family: 'Lexend Deca', sans-serif;
+    font-size: 15rem;
+    color: var(--azulEscuro);
+    background-color: var(--branco);
+    border: 1px solid var(--fundo);
+    border-radius: 10px;
+}
+
+.filtro select:focus,
+.filtro input:focus {
+    outline: 2px solid var(--azul);
 }
 
 .filtro select {
-    width: 236px;
-    max-width: 100%;
-    height: 44px;
-    padding: 0 12px;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
-    font-size: 14rem;
-    color: #3d4452;
-    background-color: var(--branco);
-    border: 1px solid #c9ccd4;
-    border-radius: 6px;
+    appearance: none;
+    padding: 0 40px 0 16px;
+    font-weight: 500;
+    cursor: pointer;
+    /* seta feita com gradientes para usar a variável de cor */
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--azulEscuro) 50%),
+        linear-gradient(135deg, var(--azulEscuro) 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-size: 6px 6px;
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+}
+
+.filtro-busca {
+    position: relative;
+}
+
+.filtro-busca i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17rem;
+    color: var(--cinza);
+}
+
+.filtro-busca input {
+    padding: 0 16px 0 44px;
+}
+
+.filtro-busca input::placeholder {
+    color: var(--cinza);
 }
 
 .botao-filtrar {
