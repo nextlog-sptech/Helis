@@ -552,15 +552,28 @@ function criarCardVeiculo(veiculo) {
     nome.className = 'veiculo-nome';
     nome.textContent = veiculo.marca + (veiculo.tipoVeiculo ? ' ' + veiculo.tipoVeiculo : '');
 
-    const placa = document.createElement('span');
+    // placa desenhada como a do Mercosul: faixa com o país e os caracteres embaixo
+    const placa = document.createElement('div');
     placa.className = 'veiculo-placa';
-    placa.textContent = 'Placa: ' + veiculo.placa;
+    placa.setAttribute('aria-label', 'Placa ' + veiculo.placa);
+    const paisPlaca = document.createElement('span');
+    paisPlaca.className = 'veiculo-placa-pais';
+    paisPlaca.textContent = 'BRASIL';
+    const numeroPlaca = document.createElement('span');
+    numeroPlaca.className = 'veiculo-placa-numero';
+    numeroPlaca.textContent = veiculo.placa;
+    placa.appendChild(paisPlaca);
+    placa.appendChild(numeroPlaca);
 
-    const gasto = document.createElement('span');
+    const gasto = document.createElement('div');
     gasto.className = 'veiculo-gasto';
-    gasto.textContent = 'Gasto total ';
+    const rotuloGasto = document.createElement('span');
+    rotuloGasto.className = 'veiculo-gasto-label';
+    rotuloGasto.textContent = 'Gasto total';
     const valorGasto = document.createElement('span');
+    valorGasto.className = 'veiculo-gasto-valor';
     valorGasto.textContent = formatarReais(veiculo.gastoTotal);
+    gasto.appendChild(rotuloGasto);
     gasto.appendChild(valorGasto);
 
     card.appendChild(nome);
