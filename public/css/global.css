@@ -325,6 +325,11 @@
 
              i {
                  font-size: 30px;
+                 /* cada ícone tem um desenho de largura diferente; com a mesma caixa para todos,
+                    eles começam juntos na esquerda e o texto começa sempre no mesmo ponto */
+                 width: 1.25em;
+                 flex-shrink: 0;
+                 text-align: left;
              }
 
              transition: 300ms;
@@ -655,6 +660,8 @@
 
                 i {
                     font-size: 18px;
+                    /* aqui só aparece o ícone, centralizado no botão */
+                    width: auto;
                 }
             }
         }
