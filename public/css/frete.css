@@ -1,5 +1,7 @@
 /* Cores e estrutura principal reaproveitadas do global.css. */
 .conteudo { color: var(--texto); padding-bottom: 30px; }
+/* A paginação fica no centro e não chega no botão do BobIA; a folga maior do global.css só faz falta em tela estreita */
+@media(min-width: 701px) { main .main-posLogin .conteudo { padding-bottom: 30px; } }
 .filtros, .lista, .formulario { background: var(--branco); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
 .filtros-corpo, .selects, .acoes { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 .filtros-corpo { justify-content: space-between; }
