@@ -24,6 +24,32 @@
      --texto:#222222;
  }
 
+ /* Barra de rolagem da página nas cores do site; como usa as variáveis, acompanha o modo escuro */
+ html::-webkit-scrollbar {
+     width: 16px;
+ }
+
+ html::-webkit-scrollbar-track {
+     background: var(--fundo);
+ }
+
+ html::-webkit-scrollbar-thumb {
+     background-color: var(--azulEscuro);
+     border: 3px solid var(--fundo);
+     border-radius: 8px;
+ }
+
+ html::-webkit-scrollbar-thumb:hover {
+     background-color: var(--azul);
+ }
+
+ /* Firefox não entende as regras acima */
+ @supports not selector(::-webkit-scrollbar) {
+     html {
+         scrollbar-color: var(--azulEscuro) var(--fundo);
+     }
+ }
+
  body {
      font-family: 'Lexend Deca', sans-serif;
      background-color: var(--fundo);
