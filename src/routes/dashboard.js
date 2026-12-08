@@ -7,6 +7,10 @@ router.get("/fretes-estado/:empresaId", function (req, res) {
     dashboardController.buscarFretesPorEstado(req, res);
 });
 
+router.get("/fretes-cidade/:empresaId", function (req, res) {
+    dashboardController.buscarFretesPorCidade(req, res);
+});
+
 router.get("/fretes-periodo/:empresaId", function (req, res) {
     dashboardController.buscarFretesPorPeriodo(req, res);
 });
