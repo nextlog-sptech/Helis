@@ -2,63 +2,74 @@
 <html lang="pt-BR">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="shortcut icon" href="assets/icon/icon.png" type="image/x-icon">
-  <title>NextLog | Veículos</title>
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/veiculos.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="assets/icon/icon.png" type="image/x-icon">
+    <title>NextLog | Veículos</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/veiculos.css?v=3">
 </head>
 
 <body>
-  <main>
-      <div class="sidebar" id="sidebar"></div>
-    <div class="main-posLogin">
-       <div class="topo">
+    <main>
+        <div class="sidebar" id="sidebar"></div>
+        <div class="main-posLogin">
+            <div class="topo">
                 <div class="titulo">
                     Veículos
                 </div>
                 <div class="user" id="userNav"></div>
-
-      </div>
-
-      <div class="conteudo conteudo-veiculos">
-
-        <!-- Filtros -->
-        <form class="filtros" id="form-filtros">
-          <div class="busca">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="busca-placa" placeholder="Buscar por placa" autocomplete="off">
-          </div>
-
-          <div class="filtros-corpo">
-            <div class="selects">
-              <label class="campo">
-                <span>Marca</span>
-                <select id="filtro-marca">
-                  <option value="">Qualquer</option>
-                </select>
-              </label>
             </div>
 
-            <div class="acoes">
-              <button type="submit" class="btn-filtrar">Filtrar</button>
-              <button type="button" class="btn-limpar" id="btn-limpar">Limpar filtros</button>
+            <div class="conteudo">
+                <section class="secao">
+                    <div class="secao-cabecalho">
+                        <p class="secao-nota">Frete, viagens e quilômetros rodados de cada veículo em todo o histórico.</p>
+                    </div>
+
+                    <form class="filtros" id="formFiltros">
+                        <div class="filtro">
+                            <label for="buscaPlaca">Placa</label>
+                            <div class="filtro-busca">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="buscaPlaca" placeholder="Buscar por placa" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="filtro">
+                            <label for="selectMarca">Marca</label>
+                            <select id="selectMarca">
+                                <option value="">Qualquer</option>
+                            </select>
+                        </div>
+                        <div class="filtro">
+                            <label for="selectTipo">Tipo</label>
+                            <select id="selectTipo">
+                                <option value="">Qualquer</option>
+                            </select>
+                        </div>
+                        <div class="filtro-acoes">
+                            <button type="submit" class="botao-filtrar">Filtrar</button>
+                            <a href="#" class="limpar-filtros" id="limparFiltros">Limpar filtros</a>
+                        </div>
+                    </form>
+
+                    <p class="quantidade" id="quantidade"></p>
+
+                    <div class="lista-veiculos" id="listaVeiculos"></div>
+
+                    <div class="paginacao" id="paginacaoVeiculos" hidden>
+                        <button type="button" class="botao-pagina" id="paginaAnterior">Anterior</button>
+                        <span class="paginacao-info" id="paginaInfo">Página 1 de 1</span>
+                        <button type="button" class="botao-pagina" id="paginaProxima">Próxima</button>
+                    </div>
+                </section>
             </div>
-          </div>
-        </form>
-
-        <p class="quantidade">Quantidade: <span id="quantidade">0</span></p>
-
-        <section class="lista-veiculos" id="lista-veiculos"></section>
-        <p class="sem-resultado" id="sem-resultado" hidden>Nenhum veículo encontrado.</p>
-      </div>
-    </div>
-  </main>
+        </div>
+    </main>
 
     <script src="js/componentes/sidebar.js"></script>
     <script src="js/session.js"></script>
-  <script src="js/veiculos.js"></script>
+    <script src="js/veiculos.js?v=3"></script>
 
 </body>
 

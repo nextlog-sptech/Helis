@@ -1,34 +1,28 @@
 var empresaId = sessionStorage.EMPRESA_ID;
 
+const VEICULOS_POR_PAGINA = 10;
+
 // Preenchido com o retorno de GET /veiculos/:empresaId
 let veiculos = [];
-
-const ICONE_CAMINHAO = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V16H2z"/>
-    <path d="M14 9h4l3 3.5V16h-7z"/>
-    <circle cx="7" cy="17.5" r="2"/>
-    <circle cx="17" cy="17.5" r="2"/>
-  </svg>`;
+let veiculosFiltrados = [];
+let paginaVeiculos = 1;
 
 const el = {
-  form: document.getElementById('form-filtros'),
-  busca: document.getElementById('busca-placa'),
-  marca: document.getElementById('filtro-marca'),
-  limpar: document.getElementById('btn-limpar'),
-  lista: document.getElementById('lista-veiculos'),
+  form: document.getElementById('formFiltros'),
+  busca: document.getElementById('buscaPlaca'),
+  marca: document.getElementById('selectMarca'),
+  tipo: document.getElementById('selectTipo'),
+  limpar: document.getElementById('limparFiltros'),
+  lista: document.getElementById('listaVeiculos'),
   qtd: document.getElementById('quantidade'),
-  vazio: document.getElementById('sem-resultado'),
+  paginacao: document.getElementById('paginacaoVeiculos'),
+  paginaInfo: document.getElementById('paginaInfo'),
+  anterior: document.getElementById('paginaAnterior'),
+  proxima: document.getElementById('paginaProxima'),
 };
 
-function escapar(texto) {
-  const d = document.createElement('div');
-  d.textContent = texto == null ? '' : String(texto);
-  return d.innerHTML;
-}
-
 function preencherSelect(select, valores) {
-  [...new Set(valores)].sort().forEach(v => {
+  [...new Set(valores)].filter(Boolean).sort().forEach(v => {
     const op = document.createElement('option');
     op.value = v;
     op.textContent = v;
@@ -40,56 +34,105 @@ function formatarMoeda(valor) {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-function formatarKm(valor) {
-  return Number(valor).toLocaleString('pt-BR') + ' km';
+function formatarNumero(valor) {
+  return Number(valor).toLocaleString('pt-BR');
+}
+
+// a busca ignora o traço e as maiúsculas: "rav3583" encontra "RAV-3583"
+function normalizarPlaca(texto) {
+  return String(texto || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+}
+
+function criarElemento(tag, classe, texto) {
+  const elemento = document.createElement(tag);
+  elemento.className = classe;
+  if (texto != null) {
+    elemento.textContent = texto;
+  }
+  return elemento;
+}
+
+// rótulo pequeno em cima e valor embaixo
+function criarDado(rotulo, valor) {
+  const dado = criarElemento('div', 'veiculo-dado');
+  dado.appendChild(criarElemento('span', 'veiculo-rotulo', rotulo));
+  dado.appendChild(criarElemento('span', 'veiculo-dado-valor', valor));
+  return dado;
 }
 
 function criarCard(v) {
-  return `
-    <article class="card-veiculo">
-      <div class="card-topo">
-        <div class="icone">${ICONE_CAMINHAO}</div>
-        <div class="identificacao">
-          <h3 class="nome">${escapar(v.nome)}</h3>
-          <span class="marca">${escapar(v.marca)}</span>
-        </div>
-        <span class="placa">${escapar(v.placa)}</span>
-      </div>
+  const card = criarElemento('article', 'veiculo card');
 
-      <div class="frete">
-        <small>Frete</small>
-        <strong>${formatarMoeda(v.frete)}</strong>
-      </div>
+  const identificacao = criarElemento('div', 'veiculo-identificacao');
+  identificacao.appendChild(criarElemento('span', 'veiculo-rotulo', 'Veículo'));
+  identificacao.appendChild(criarElemento('span', 'veiculo-nome', v.nome));
 
-      <div class="metricas">
-        <div class="metrica"><small>Viagens</small><strong>${v.viagens}</strong></div>
-        <div class="metrica"><small>KM rodado</small><strong>${formatarKm(v.km)}</strong></div>
-      </div>
+  // placa desenhada como a do Mercosul: faixa com o país e os caracteres embaixo
+  const placa = criarElemento('div', 'veiculo-placa');
+  placa.setAttribute('aria-label', 'Placa ' + v.placa);
+  placa.appendChild(criarElemento('span', 'veiculo-placa-pais', 'BRASIL'));
+  placa.appendChild(criarElemento('span', 'veiculo-placa-numero', v.placa));
 
-      <div class="tags">
-        <span class="tag"><small>Veículo</small>${escapar(v.tipo || '—')}</span>
-        <span class="tag"><small>Baú</small>${escapar(v.bau || '—')}</span>
-      </div>
-    </article>`;
+  const frete = criarElemento('div', 'veiculo-frete');
+  frete.appendChild(criarElemento('span', 'veiculo-rotulo', 'Frete total'));
+  frete.appendChild(criarElemento('span', 'veiculo-frete-valor', formatarMoeda(v.frete)));
+
+  const topo = criarElemento('div', 'veiculo-topo');
+  topo.appendChild(identificacao);
+  topo.appendChild(placa);
+  topo.appendChild(frete);
+
+  const dados = criarElemento('div', 'veiculo-dados');
+  dados.appendChild(criarDado('Baú', v.bau || '—'));
+  dados.appendChild(criarDado('Viagens', formatarNumero(v.viagens)));
+  dados.appendChild(criarDado('KM rodados', formatarNumero(v.km) + ' km'));
+
+  card.appendChild(topo);
+  card.appendChild(dados);
+  return card;
 }
 
-function renderizar() {
-  const termo = el.busca.value.trim().toLowerCase();
-  const filtrados = veiculos.filter(v =>
-    (!termo || v.placa.toLowerCase().includes(termo)) &&
-    (!el.marca.value || v.marca === el.marca.value)
+function mostrarPaginaVeiculos() {
+  const totalPaginas = Math.max(1, Math.ceil(veiculosFiltrados.length / VEICULOS_POR_PAGINA));
+  paginaVeiculos = Math.min(Math.max(1, paginaVeiculos), totalPaginas);
+
+  const inicio = (paginaVeiculos - 1) * VEICULOS_POR_PAGINA;
+  el.lista.replaceChildren(...veiculosFiltrados.slice(inicio, inicio + VEICULOS_POR_PAGINA).map(criarCard));
+
+  el.paginacao.hidden = totalPaginas <= 1;
+  el.paginaInfo.textContent = 'Página ' + paginaVeiculos + ' de ' + totalPaginas;
+  el.anterior.disabled = paginaVeiculos === 1;
+  el.proxima.disabled = paginaVeiculos === totalPaginas;
+}
+
+function mudarPaginaVeiculos(passo) {
+  paginaVeiculos += passo;
+  mostrarPaginaVeiculos();
+  el.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function filtrar() {
+  const termo = normalizarPlaca(el.busca.value);
+  veiculosFiltrados = veiculos.filter(v =>
+    (!termo || normalizarPlaca(v.placa).includes(termo)) &&
+    (!el.marca.value || v.marca === el.marca.value) &&
+    (!el.tipo.value || v.tipo === el.tipo.value)
   );
 
-  el.lista.innerHTML = filtrados.map(criarCard).join('');
-  el.qtd.textContent = filtrados.length;
-  el.vazio.hidden = filtrados.length > 0;
+  if (veiculosFiltrados.length === 0) {
+    mostrarMensagem('Nenhum veículo encontrado.');
+    return;
+  }
+
+  el.qtd.textContent = veiculosFiltrados.length === 1 ? '1 veículo' : veiculosFiltrados.length + ' veículos';
+  paginaVeiculos = 1;
+  mostrarPaginaVeiculos();
 }
 
 function mostrarMensagem(texto) {
-  el.lista.innerHTML = '';
-  el.qtd.textContent = 0;
-  el.vazio.textContent = texto;
-  el.vazio.hidden = false;
+  el.qtd.textContent = '';
+  el.paginacao.hidden = true;
+  el.lista.replaceChildren(criarElemento('p', 'sem-resultado', texto));
 }
 
 function carregarVeiculos() {
@@ -109,8 +152,8 @@ function carregarVeiculos() {
     .then(dados => {
       veiculos = dados;
       preencherSelect(el.marca, veiculos.map(v => v.marca));
-      el.vazio.textContent = 'Nenhum veículo encontrado.';
-      renderizar();
+      preencherSelect(el.tipo, veiculos.map(v => v.tipo));
+      filtrar();
     })
     .catch(erro => {
       console.error('Erro ao carregar veículos:', erro);
@@ -120,12 +163,16 @@ function carregarVeiculos() {
 
 el.form.addEventListener('submit', e => {
   e.preventDefault();
-  renderizar();
+  filtrar();
 });
 
-el.limpar.addEventListener('click', () => {
+el.limpar.addEventListener('click', e => {
+  e.preventDefault();
   el.form.reset();
-  renderizar();
+  filtrar();
 });
+
+el.anterior.addEventListener('click', () => mudarPaginaVeiculos(-1));
+el.proxima.addEventListener('click', () => mudarPaginaVeiculos(1));
 
 carregarVeiculos();
