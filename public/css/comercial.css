@@ -334,9 +334,24 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     border-radius: 20px;
 }
 
-.veiculo-nome {
+/* Nome e gasto seguem o padrão dos indicadores: rótulo pequeno em cima, valor embaixo */
+.veiculo-identificacao {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     width: 290px;
     flex-shrink: 0;
+}
+
+.veiculo-rotulo {
+    font-size: 15rem;
+    font-weight: 500;
+    color: var(--cinza);
+}
+
+.veiculo-nome {
+    /* mesma altura de linha do valor do gasto, para os dois rótulos ficarem na mesma reta */
+    line-height: 1.4;
     font-size: 22rem;
     font-weight: 600;
     color: var(--azulEscuro);
@@ -382,7 +397,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     color: #1c1c1c;
 }
 
-/* Mesmo padrão dos indicadores: nome em cima, valor embaixo */
 .veiculo-gasto {
     display: flex;
     flex: 1;
@@ -390,12 +404,6 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     align-items: flex-end;
     gap: 4px;
     min-width: 0;
-}
-
-.veiculo-gasto-label {
-    font-size: 15rem;
-    font-weight: 500;
-    color: var(--cinza);
 }
 
 .veiculo-gasto-valor {
@@ -453,7 +461,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
         padding: 16px 20px;
     }
 
-    .veiculo-nome {
+    .veiculo-identificacao {
         flex: 1 1 100%;
         width: auto;
     }
