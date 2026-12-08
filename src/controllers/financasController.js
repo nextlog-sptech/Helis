@@ -10,14 +10,35 @@ function validarEmpresa(req, res) {
     return empresaId;
 }
 
+// Devolve o ano pedido, ou null quando a tela pede "todos" (ou não manda ano).
+// Em caso de ano inválido já responde o erro e devolve undefined.
 function lerAno(req, res) {
-    var ano = req.query.ano ? Number(req.query.ano) : new Date().getFullYear();
+    if (!req.query.ano || req.query.ano === "todos") {
+        return null;
+    }
+
+    var ano = Number(req.query.ano);
 
     if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) {
         res.status(400).send("Ano inválido!");
-        return null;
+        return undefined;
     }
     return ano;
+}
+
+// Mesma ideia do lerAno: null quando a tela pede o ano inteiro, undefined se o mês for inválido.
+function lerMes(req, res) {
+    if (!req.query.mes || req.query.mes === "todos") {
+        return null;
+    }
+
+    var mes = Number(req.query.mes);
+
+    if (!Number.isInteger(mes) || mes < 1 || mes > 12) {
+        res.status(400).send("Mês inválido!");
+        return undefined;
+    }
+    return mes;
 }
 
 function responder(res, promessa) {
@@ -36,17 +57,34 @@ function buscarKpis(req, res) {
     var empresaId = validarEmpresa(req, res);
     if (empresaId == null) return;
 
-    responder(res, financasModel.buscarKpis(empresaId).then(function (resultado) {
+    var ano = lerAno(req, res);
+    if (ano === undefined) return;
+
+    var mes = lerMes(req, res);
+    if (mes === undefined) return;
+
+    responder(res, financasModel.buscarKpis(empresaId, ano, mes).then(function (resultado) {
         var kpis = resultado[0];
-        var receitaBruta = Number(kpis.receitaBruta);
         var despesas = Number(kpis.despesas);
 
+        // despesas não têm data, então a rentabilidade continua sendo a do período todo
         return {
-            receitaBruta: receitaBruta,
+            receitaBruta: Number(kpis.receitaBruta),
             despesas: despesas,
-            rentabilidade: receitaBruta - despesas,
+            rentabilidade: Number(kpis.receitaTotal) - despesas,
             qtdFretes: Number(kpis.qtdFretes)
         };
+    }));
+}
+
+function buscarAnos(req, res) {
+    var empresaId = validarEmpresa(req, res);
+    if (empresaId == null) return;
+
+    responder(res, financasModel.buscarAnos(empresaId).then(function (resultado) {
+        return resultado.map(function (linha) {
+            return Number(linha.ano);
+        });
     }));
 }
 
@@ -55,7 +93,7 @@ function buscarFaturamentoMensal(req, res) {
     if (empresaId == null) return;
 
     var ano = lerAno(req, res);
-    if (ano == null) return;
+    if (ano === undefined) return;
 
     responder(res, financasModel.buscarFaturamentoMensal(empresaId, ano));
 }
@@ -65,7 +103,7 @@ function buscarFretesPorFaixa(req, res) {
     if (empresaId == null) return;
 
     var ano = lerAno(req, res);
-    if (ano == null) return;
+    if (ano === undefined) return;
 
     responder(res, financasModel.buscarFretesPorFaixa(empresaId, ano));
 }
@@ -75,7 +113,7 @@ function buscarReceitaPorCliente(req, res) {
     if (empresaId == null) return;
 
     var ano = lerAno(req, res);
-    if (ano == null) return;
+    if (ano === undefined) return;
 
     responder(res, financasModel.buscarReceitaPorCliente(empresaId, ano));
 }
@@ -89,6 +127,7 @@ function buscarGastoPorVeiculo(req, res) {
 
 module.exports = {
     buscarKpis,
+    buscarAnos,
     buscarFaturamentoMensal,
     buscarFretesPorFaixa,
     buscarReceitaPorCliente,
