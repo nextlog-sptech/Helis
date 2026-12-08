@@ -41,6 +41,10 @@ let dadosFaturamento = null;
 let dadosFaixas = null;
 let dadosClientes = null;
 let todosVeiculos = null;
+// a lista de veículos aparece de 10 em 10; a paginação é feita aqui na tela, sobre o que já foi buscado
+const VEICULOS_POR_PAGINA = 10;
+let veiculosFiltrados = [];
+let paginaVeiculos = 1;
 
 let graficoFaturamento = null;
 let graficoFaixa = null;
@@ -594,24 +598,52 @@ function filtrarVeiculos() {
 
     const marca = document.getElementById('selectMarca').value;
     const modelo = document.getElementById('selectModelo').value;
-    const lista = document.getElementById('listaVeiculos');
 
-    const filtrados = todosVeiculos.filter(function (veiculo) {
+    veiculosFiltrados = todosVeiculos.filter(function (veiculo) {
         return (!marca || veiculo.marca === marca) && (!modelo || veiculo.tipoVeiculo === modelo);
     });
+    // todo filtro novo volta para a primeira página
+    paginaVeiculos = 1;
+    mostrarPaginaVeiculos();
+}
+
+// Desenha só os veículos da página atual e ajusta os botões da paginação
+function mostrarPaginaVeiculos() {
+    const lista = document.getElementById('listaVeiculos');
+    const paginacao = document.getElementById('paginacaoVeiculos');
+    const totalPaginas = Math.max(1, Math.ceil(veiculosFiltrados.length / VEICULOS_POR_PAGINA));
 
     lista.innerHTML = '';
+    // com uma página só não há para onde ir, então a paginação nem aparece
+    paginacao.hidden = totalPaginas === 1;
 
-    if (filtrados.length === 0) {
+    if (veiculosFiltrados.length === 0) {
         const vazio = document.createElement('p');
         vazio.textContent = 'Nenhum veículo encontrado.';
         lista.appendChild(vazio);
         return;
     }
 
-    filtrados.forEach(function (veiculo) {
+    const inicio = (paginaVeiculos - 1) * VEICULOS_POR_PAGINA;
+    veiculosFiltrados.slice(inicio, inicio + VEICULOS_POR_PAGINA).forEach(function (veiculo) {
         lista.appendChild(criarCardVeiculo(veiculo));
     });
+
+    document.getElementById('paginaInfo').textContent = 'Página ' + paginaVeiculos + ' de ' + totalPaginas;
+    document.getElementById('paginaAnterior').disabled = paginaVeiculos <= 1;
+    document.getElementById('paginaProxima').disabled = paginaVeiculos >= totalPaginas;
+}
+
+function mudarPaginaVeiculos(passo) {
+    const totalPaginas = Math.max(1, Math.ceil(veiculosFiltrados.length / VEICULOS_POR_PAGINA));
+    const novaPagina = paginaVeiculos + passo;
+
+    if (novaPagina < 1 || novaPagina > totalPaginas) return;
+
+    paginaVeiculos = novaPagina;
+    mostrarPaginaVeiculos();
+    // volta para o começo da lista, senão a pessoa fica olhando o fim da página nova
+    document.getElementById('listaVeiculos').closest('.secao').scrollIntoView({ behavior: 'smooth' });
 }
 
 function carregarVeiculos() {
@@ -625,6 +657,7 @@ function carregarVeiculos() {
             console.error(erro);
             const lista = document.getElementById('listaVeiculos');
             lista.innerHTML = '';
+            document.getElementById('paginacaoVeiculos').hidden = true;
             const aviso = document.createElement('p');
             aviso.className = 'mensagem-erro';
             aviso.textContent = erro.message;
@@ -644,6 +677,12 @@ if (empresaId) {
     document.getElementById('limparPeriodo').addEventListener('click', limparFiltrosPeriodo);
     document.getElementById('btnFiltrarVeiculos').addEventListener('click', filtrarVeiculos);
     document.getElementById('limparFiltros').addEventListener('click', limparFiltrosVeiculo);
+    document.getElementById('paginaAnterior').addEventListener('click', function () {
+        mudarPaginaVeiculos(-1);
+    });
+    document.getElementById('paginaProxima').addEventListener('click', function () {
+        mudarPaginaVeiculos(1);
+    });
 
     carregarAnos().then(function () {
         atualizarRotulosPeriodo();

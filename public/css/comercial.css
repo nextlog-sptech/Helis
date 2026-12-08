@@ -334,6 +334,46 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     border-radius: 20px;
 }
 
+/* Paginação da lista de veículos: mesmos botões do filtro, só que vazados */
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.paginacao[hidden] {
+    display: none;
+}
+
+.paginacao-info {
+    font-size: 14rem;
+    color: #3d4452;
+}
+
+.botao-pagina {
+    width: 114px;
+    height: 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: var(--azul);
+    background-color: transparent;
+    border: 1px solid var(--azul);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.botao-pagina:hover:not(:disabled) {
+    color: #fff;
+    background-color: var(--azul);
+}
+
+.botao-pagina:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 /* Nome e gasto seguem o padrão dos indicadores: rótulo pequeno em cima, valor embaixo */
 .veiculo-identificacao {
     display: flex;
