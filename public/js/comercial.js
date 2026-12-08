@@ -593,14 +593,23 @@ function criarCardVeiculo(veiculo) {
     return card;
 }
 
+// "sal-2971", "SAL 2971" e "sal2971" passam a ser a mesma coisa na busca
+function normalizarPlaca(texto) {
+    return String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
 function filtrarVeiculos() {
     if (!todosVeiculos) return;
 
+    const placa = normalizarPlaca(document.getElementById('buscaPlaca').value);
     const marca = document.getElementById('selectMarca').value;
     const modelo = document.getElementById('selectModelo').value;
 
+    // a placa pode ser digitada só em parte; os três filtros valem juntos
     veiculosFiltrados = todosVeiculos.filter(function (veiculo) {
-        return (!marca || veiculo.marca === marca) && (!modelo || veiculo.tipoVeiculo === modelo);
+        return (!placa || normalizarPlaca(veiculo.placa).includes(placa))
+            && (!marca || veiculo.marca === marca)
+            && (!modelo || veiculo.tipoVeiculo === modelo);
     });
     // todo filtro novo volta para a primeira página
     paginaVeiculos = 1;
@@ -667,6 +676,7 @@ function carregarVeiculos() {
 
 function limparFiltrosVeiculo(evento) {
     evento.preventDefault();
+    document.getElementById('buscaPlaca').value = '';
     document.getElementById('selectMarca').value = '';
     document.getElementById('selectModelo').value = '';
     filtrarVeiculos();
@@ -677,6 +687,9 @@ if (empresaId) {
     document.getElementById('limparPeriodo').addEventListener('click', limparFiltrosPeriodo);
     document.getElementById('btnFiltrarVeiculos').addEventListener('click', filtrarVeiculos);
     document.getElementById('limparFiltros').addEventListener('click', limparFiltrosVeiculo);
+    document.getElementById('buscaPlaca').addEventListener('keydown', function (evento) {
+        if (evento.key === 'Enter') filtrarVeiculos();
+    });
     document.getElementById('paginaAnterior').addEventListener('click', function () {
         mudarPaginaVeiculos(-1);
     });
