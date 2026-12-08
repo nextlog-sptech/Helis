@@ -1,575 +1,378 @@
-.conteudo-veiculos {
-  padding-right: 20rem;
-  padding-bottom: 120rem;
+/* A tela segue o mesmo padrão da Comercial: seção com título, filtros em linha, cartões e paginação */
 
-  .filtros {
-    background-color: var(--branco);
-    border-radius: 24rem;
-    box-shadow: 0 2rem 10rem rgba(0, 30, 70, .06);
-    overflow: hidden;
-
-    .busca {
-      position: relative;
-      padding: 20rem 30rem;
-      border-bottom: 1rem solid var(--cinza);
-
-      i {
-        position: absolute;
-        left: 48rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--cinza);
-        font-size: 17rem;
-      }
-
-      input {
-        box-sizing: border-box;
-        width: 330rem;
-        height: 46rem;
-        padding: 0 16rem 0 46rem;
-        border: 1rem solid var(--fundo);
-        border-radius: 10rem;
-        background-color: var(--branco);
-        font-family: 'Lexend Deca', sans-serif;
-        font-size: 15rem;
-        color: var(--azulEscuro);
-
-        &::placeholder {
-          color: var(--cinza);
-        }
-
-        &:focus {
-          outline: 2rem solid var(--azul);
-        }
-      }
-    }
-
-    .filtros-corpo {
-      padding: 14rem 30rem 22rem;
-
-      .selects {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 24rem;
-      }
-
-      .campo {
-        display: flex;
-        flex-direction: column;
-        gap: 6rem;
-
-        span {
-          color: var(--azul);
-          font-size: 14rem;
-          font-weight: 500;
-        }
-
-        select {
-          appearance: none;
-          box-sizing: border-box;
-          width: 232rem;
-          height: 46rem;
-          padding: 0 40rem 0 16rem;
-          border: 1rem solid var(--fundo);
-          border-radius: 10rem;
-          background-color: var(--branco);
-          /* seta feita com gradientes para usar a variável de cor */
-          background-image:
-            linear-gradient(45deg, transparent 50%, var(--azulEscuro) 50%),
-            linear-gradient(135deg, var(--azulEscuro) 50%, transparent 50%);
-          background-repeat: no-repeat;
-          background-size: 6rem 6rem;
-          background-position: calc(100% - 22rem) 50%, calc(100% - 16rem) 50%;
-          font-family: 'Lexend Deca', sans-serif;
-          font-size: 15rem;
-          font-weight: 500;
-          color: var(--azulEscuro);
-          cursor: pointer;
-
-          &:focus {
-            outline: 2rem solid var(--azul);
-          }
-        }
-      }
-
-      .acoes {
-        display: flex;
-        align-items: center;
-        gap: 28rem;
-        margin-top: 18rem;
-
-        .btn-filtrar {
-          background-color: var(--azul);
-          color: var(--branco);
-          border: none;
-          height: 34rem;
-          padding: 0 38rem;
-          border-radius: 6rem;
-          font-family: 'Lexend Deca', sans-serif;
-          font-size: 15rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: 200ms;
-
-          &:hover {
-            background-color: var(--azulEscuro);
-            transform: translateY(-2rem);
-          }
-        }
-
-        .btn-limpar {
-          background: none;
-          border: none;
-          color: var(--laranja);
-          font-family: 'Lexend Deca', sans-serif;
-          font-size: 15rem;
-          cursor: pointer;
-
-          &:hover {
-            text-decoration: underline;
-          }
-        }
-      }
-    }
-  }
-
-  .quantidade {
-    margin: 26rem 0 14rem;
-    color: var(--azulEscuro);
-    font-size: 20rem;
-    font-weight: 600;
-
-    span {
-      font-size: 20rem;
-      font-weight: 600;
-    }
-  }
-
-  .lista-veiculos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28rem;
-
-    .card-veiculo {
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 18rem;
-      padding: 24rem;
-      background-color: var(--branco);
-      border: 1rem solid color-mix(in srgb, var(--azul) 8%, var(--branco));
-      border-radius: 24rem;
-      box-shadow: 0 2rem 10rem rgba(0, 30, 70, .06);
-      transition: 200ms;
-
-      &:hover {
-        transform: translateY(-3rem);
-        box-shadow: 0 12rem 28rem rgba(0, 30, 70, .14);
-      }
-
-      /* ---------- topo: ícone + nome + placa ---------- */
-      .card-topo {
-        display: flex;
-        align-items: center;
-        gap: 14rem;
-
-        .icone {
-          flex: 0 0 auto;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 52rem;
-          height: 52rem;
-          border-radius: 14rem;
-          background-color: color-mix(in srgb, var(--azul) 12%, var(--branco));
-          color: var(--azul);
-
-          svg {
-            width: 28rem;
-            height: 28rem;
-          }
-        }
-
-        .identificacao {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 2rem;
-
-          .nome {
-            color: var(--azulEscuro);
-            font-size: 21rem;
-            font-weight: 700;
-            line-height: 1.2;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-
-          .marca {
-            color: var(--cinza);
-            font-size: 13rem;
-            font-weight: 400;
-          }
-        }
-
-        .placa {
-          flex: 0 0 auto;
-          padding: 7rem 12rem;
-          border-radius: 6rem;
-          background-color: var(--azulEscuro);
-          color: var(--branco);
-          font-size: 13rem;
-          font-weight: 600;
-          letter-spacing: 1rem;
-        }
-      }
-
-      /* ---------- frete (destaque) ---------- */
-      .frete {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12rem;
-        padding: 16rem 18rem;
-        border-radius: 14rem;
-        background-color: color-mix(in srgb, var(--laranja) 12%, var(--branco));
-
-        small {
-          color: var(--azulEscuro);
-          font-size: 14rem;
-          font-weight: 500;
-        }
-
-        strong {
-          color: var(--laranja);
-          font-size: 24rem;
-          font-weight: 700;
-          white-space: nowrap;
-        }
-      }
-
-      /* ---------- métricas: viagens e km ---------- */
-      .metricas {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        border-radius: 14rem;
-        background-color: color-mix(in srgb, var(--azul) 8%, var(--branco));
-
-        .metrica {
-          display: flex;
-          flex-direction: column;
-          gap: 4rem;
-          padding: 14rem 18rem;
-
-          small {
-            color: var(--cinza);
-            font-size: 13rem;
-            font-weight: 400;
-          }
-
-          strong {
-            color: var(--azul);
-            font-size: 20rem;
-            font-weight: 700;
-          }
-
-          & + .metrica {
-            border-left: 1rem solid color-mix(in srgb, var(--azul) 20%, transparent);
-          }
-        }
-      }
-
-      /* ---------- tags: tipo de veículo e baú ---------- */
-      .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10rem;
-
-        .tag {
-          display: inline-flex;
-          align-items: center;
-          gap: 6rem;
-          padding: 8rem 14rem;
-          border-radius: 20rem;
-          border: 1rem solid color-mix(in srgb, var(--azul) 25%, var(--branco));
-          color: var(--azulEscuro);
-          font-size: 13rem;
-          font-weight: 500;
-
-          small {
-            color: var(--cinza);
-            font-size: 13rem;
-            font-weight: 400;
-          }
-        }
-      }
-    }
-  }
-
-  .sem-resultado {
-    margin-top: 30rem;
-    text-align: center;
-    color: var(--cinza);
-    font-size: 18rem;
-  }
+.card {
+    border: solid 2px;
+    border-radius: 35px;
+    background: var(--branco);
+    border-color: var(--branco);
+    box-sizing: border-box;
+    box-shadow: 0 0px 2.9px 1px rgba(0, 0, 0, 0.06);
 }
 
-.chatbot {
-  position: fixed;
-  right: 34rem;
-  bottom: 30rem;
-  width: 72rem;
-  height: 72rem;
-  border-radius: 50%;
-  border: none;
-  background-color: var(--branco);
-  box-shadow: 0 6rem 18rem rgba(0, 0, 0, .18);
-  color: var(--azul);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 200ms;
-
-  i {
-    font-size: 32rem;
-  }
-
-  &:hover {
-    transform: translateY(-3rem);
-  }
-}
-
-main .main-posLogin .topo {
-  .titulo {
-    font-size: 32rem;
-  }
-
-  .user {
-    gap: 24rem;
-
-    .userButton {
-      width: 50rem;
-      height: 50rem;
-      background-color: color-mix(in srgb, var(--cinza) 35%, var(--branco));
-      color: var(--azulEscuro);
-      text-decoration: none;
-
-      i {
-        font-size: 24rem;
-      }
-    }
-
-    .buttonSair {
-      width: 130rem;
-      height: 34rem;
-      font-size: 16rem;
-    }
-  }
-}
-
-@media (max-width: 1300px) {
-  .sidebar {
-    width: 280rem;
-
-    .links {
-      gap: 24rem;
-
-      .link {
-        font-size: 22rem;
-        height: 52rem;
-
-        i {
-          font-size: 24rem;
-        }
-      }
-    }
-  }
-
-  .conteudo-veiculos .lista-veiculos {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 900px) {
-  main {
+.secao {
+    display: flex;
     flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 16rem;
-    padding: 12rem 16rem;
-    background-color: var(--fundo);
-    z-index: 20;
-
-    .logo {
-      flex: 0 0 auto;
-      width: 70rem;
-    }
-
-    .links {
-      flex: 1;
-      flex-direction: row;
-      gap: 8rem;
-      margin-top: 0;
-      overflow-x: auto;
-
-      .link {
-        flex: 0 0 auto;
-        height: 44rem;
-        padding-inline: 14rem;
-        font-size: 16rem;
-        border-radius: 20rem;
-
-        i {
-          font-size: 18rem;
-        }
-      }
-    }
-  }
-
-  main .main-posLogin {
-    padding-inline: 16rem;
-    padding-top: 16rem;
-
-    .topo {
-      align-items: center;
-      gap: 12rem;
-
-      .titulo {
-        font-size: 30rem;
-      }
-
-      .user {
-        gap: 16rem;
-
-        .userButton {
-          width: 48rem;
-          height: 48rem;
-
-          i {
-            font-size: 24rem;
-          }
-        }
-
-        .buttonSair {
-          width: 100rem;
-          height: 36rem;
-          font-size: 16rem;
-        }
-      }
-    }
-  }
-
-  .conteudo-veiculos {
-    margin-top: 24rem;
-    padding-right: 0;
-
-    .filtros {
-      .busca {
-        padding: 16rem;
-
-        i {
-          left: 32rem;
-        }
-
-        input {
-          width: 100%;
-        }
-      }
-
-      .filtros-corpo {
-        padding: 14rem 16rem 20rem;
-
-        .selects {
-          gap: 14rem;
-        }
-
-        .campo {
-          flex: 1 1 160rem;
-
-          select {
-            width: 100%;
-          }
-        }
-      }
-    }
-  }
-
-  .chatbot {
-    width: 56rem;
-    height: 56rem;
-    right: 16rem;
-    bottom: 16rem;
-
-    i {
-      font-size: 26rem;
-    }
-  }
+    gap: 20px;
 }
 
-@media (max-width: 600px) {
-  .conteudo-veiculos {
+.secao-cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
 
-    .quantidade,
-    .quantidade span {
-      font-size: 17rem;
+.secao-titulo {
+    margin: 0;
+    font-size: 24rem;
+    font-weight: 500;
+    color: var(--azul);
+}
+
+.secao-nota {
+    margin: 0;
+    font-size: 14rem;
+    color: #7b8194;
+}
+
+/* Filtros: campos lado a lado e ações na altura dos campos */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+}
+
+.filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filtro label {
+    font-size: 14rem;
+    font-weight: 500;
+    color: var(--azul);
+}
+
+.filtro-acoes {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 46px;
+}
+
+.filtro select,
+.filtro input {
+    width: 200px;
+    max-width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    font-family: 'Lexend Deca', sans-serif;
+    font-size: 15rem;
+    font-weight: 500;
+    color: var(--cinza);
+    background-color: var(--branco);
+    border: 1px solid var(--branco);
+    border-radius: 10px;
+    box-shadow: 0 0px 2.9px 1px rgba(0, 0, 0, 0.06);
+}
+
+.filtro select:focus,
+.filtro input:focus {
+    outline: 2px solid var(--azul);
+}
+
+.filtro select {
+    appearance: none;
+    padding: 0 40px 0 16px;
+    cursor: pointer;
+    /* seta feita com gradientes para usar a variável de cor */
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--azulEscuro) 50%),
+        linear-gradient(135deg, var(--azulEscuro) 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-size: 6px 6px;
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+}
+
+.filtro-busca {
+    position: relative;
+}
+
+/* a lupa fica na direita, no lugar onde os outros campos têm a seta */
+.filtro-busca i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15rem;
+    color: var(--azulEscuro);
+    pointer-events: none;
+}
+
+.filtro-busca input {
+    padding: 0 44px 0 16px;
+}
+
+.filtro-busca input::placeholder {
+    color: var(--cinza);
+}
+
+.botao-filtrar {
+    width: 114px;
+    height: 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: var(--azul);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.botao-filtrar:hover {
+    background-color: var(--azulEscuro);
+}
+
+.limpar-filtros {
+    font-size: 14rem;
+    text-decoration: none;
+    color: var(--laranja);
+}
+
+.limpar-filtros:hover {
+    text-decoration: underline;
+}
+
+.quantidade {
+    margin: 0;
+    font-size: 14rem;
+    color: #3d4452;
+}
+
+.quantidade:empty {
+    display: none;
+}
+
+.lista-veiculos {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Cartão em duas linhas: quem é o veículo e quanto ele faturou em cima, os demais números embaixo */
+.veiculo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 32px;
+    border-radius: 20px;
+}
+
+.veiculo-topo {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+/* Rótulo pequeno em cima e valor embaixo, como nos indicadores da Comercial */
+.veiculo-identificacao {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 290px;
+    flex-shrink: 0;
+}
+
+.veiculo-rotulo {
+    font-size: 15rem;
+    font-weight: 500;
+    color: var(--cinza);
+}
+
+.veiculo-nome {
+    /* mesma altura de linha do valor do frete, para os dois rótulos ficarem na mesma reta */
+    line-height: 1.4;
+    font-size: 22rem;
+    font-weight: 600;
+    color: var(--azulEscuro);
+}
+
+/* Placa no padrão Mercosul (400 x 130 mm): faixa azul com o país em cima, caracteres pretos no branco.
+   As cores são fixas porque a placa de verdade não muda com o tema do site. */
+.veiculo-placa {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 148px;
+    height: 48px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: #fff;
+    border: 2px solid #1c1c1c;
+    border-radius: 6px;
+}
+
+.veiculo-placa-pais {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #fff;
+    background-color: #003399;
+}
+
+.veiculo-placa-numero {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 22rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #1c1c1c;
+}
+
+.veiculo-frete {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 0;
+}
+
+.veiculo-frete-valor {
+    font-size: 28rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--azul);
+}
+
+.veiculo-dados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--fundo);
+}
+
+/* a primeira coluna tem a largura da identificação, para a segunda começar embaixo da placa */
+.veiculo-dado {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 148px;
+}
+
+.veiculo-dado:first-child {
+    width: 290px;
+}
+
+.veiculo-dado-valor {
+    font-size: 18rem;
+    font-weight: 600;
+    color: var(--azulEscuro);
+}
+
+.sem-resultado {
+    margin: 0;
+    padding: 30px 0;
+    text-align: center;
+    font-size: 16rem;
+    color: var(--cinza);
+}
+
+/* Com a paginação à mostra, a página termina nela, que fica no centro e não chega no botão do BobIA */
+@media (min-width: 701px) {
+    main .main-posLogin .conteudo:has(.paginacao:not([hidden])) {
+        padding-bottom: 50px;
+    }
+}
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.paginacao[hidden] {
+    display: none;
+}
+
+.paginacao-info {
+    font-size: 14rem;
+    color: #3d4452;
+}
+
+.botao-pagina {
+    width: 114px;
+    height: 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13rem;
+    font-weight: 600;
+    color: var(--azul);
+    background-color: transparent;
+    border: 1px solid var(--azul);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.botao-pagina:hover:not(:disabled) {
+    color: #fff;
+    background-color: var(--azul);
+}
+
+.botao-pagina:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+@media (max-width: 800px) {
+    .veiculo {
+        padding: 16px 20px;
     }
 
-    .filtros .filtros-corpo {
-      .campo {
+    .veiculo-topo {
+        flex-wrap: wrap;
+        gap: 12px 16px;
+    }
+
+    .veiculo-identificacao {
         flex: 1 1 100%;
-      }
-
-      .acoes {
-        justify-content: space-between;
-      }
+        width: auto;
     }
 
-    .lista-veiculos {
-      gap: 18rem;
-
-      .card-veiculo {
-        padding: 18rem;
-        gap: 14rem;
-
-        .card-topo {
-          flex-wrap: wrap;
-
-          .icone {
-            width: 44rem;
-            height: 44rem;
-
-            svg {
-              width: 24rem;
-              height: 24rem;
-            }
-          }
-
-          .identificacao .nome {
-            font-size: 19rem;
-            white-space: normal;
-          }
-        }
-
-        .frete strong {
-          font-size: 21rem;
-        }
-
-        .metricas .metrica {
-          padding: 12rem 14rem;
-
-          strong {
-            font-size: 18rem;
-          }
-        }
-      }
+    .veiculo-dado,
+    .veiculo-dado:first-child {
+        flex: 1 1 0;
+        width: auto;
     }
-  }
+}
+
+/* No celular o frete não cabe ao lado da placa, então desce para a linha de baixo */
+@media (max-width: 480px) {
+    .veiculo-frete {
+        flex: 1 1 100%;
+        align-items: flex-start;
+    }
+
+    .veiculo-frete-valor {
+        font-size: 24rem;
+    }
+
+    .veiculo-dados {
+        gap: 12px;
+    }
+
+    .veiculo-dado-valor {
+        font-size: 16rem;
+    }
 }
