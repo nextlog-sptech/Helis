@@ -148,7 +148,7 @@
 .quantidade {
     margin: 0;
     font-size: 14rem;
-    color: #3d4452;
+    color: var(--textoSuave);
 }
 
 .quantidade:empty {
@@ -309,7 +309,7 @@
 
 .paginacao-info {
     font-size: 14rem;
-    color: #3d4452;
+    color: var(--textoSuave);
 }
 
 .botao-pagina {

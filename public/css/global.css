@@ -22,6 +22,8 @@
      --cinza: #9C9C9C;
      --cinza2: #CAD1DF;
      --texto:#222222;
+     /* texto de apoio: mais suave que --texto, e claro no modo escuro */
+     --textoSuave: #3d4452;
  }
 
  /* Barra de rolagem da página nas cores do site; como usa as variáveis, acompanha o modo escuro */
@@ -82,7 +84,7 @@
      justify-content: space-between;
      align-items: center;
      padding-inline: 40px;
-     padding-top: 20px;
+     padding-block: 10px;
      position: sticky;
      top: 0px;
      left: 0px;
@@ -252,8 +254,8 @@
                         }                    
                  .buttonSair {
                      background-color: var(--laranja);
-                     height: 40px;
-                     width: 165px;
+                     height: 50px;
+                     width: 140px;
                      display: flex;
                      align-items: center;
                      justify-content: center;
@@ -261,13 +263,7 @@
                      color: #fff;
                      font-size: 20px;
                      font-weight: 600;
-                     border-radius: 5px;
-                 }
-
-                 .buttonSair:hover {
-                     transform: translateY(-2px);
-                     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-
+                     border-radius: 8px;
                  }
              }
          }
@@ -510,7 +506,7 @@
          padding-inline: 10px;
         align-items: center;
         height: 70px;
-     padding-top: 0px;
+        padding-block: 0px;
 
          .menu {
              display: block;
@@ -673,4 +669,26 @@
     font-size: 13px;
     text-align: center;
     padding: 12px;
+}
+
+/* Descrição curta logo abaixo do título da página */
+.secao-nota {
+    margin: 0;
+    font-size: 14rem;
+    color: #7b8194;
+}
+
+/* Entre o celular e o monitor a navbar não cabia na largura e a página rolava de lado */
+@media (min-width: 801px) and (max-width: 1150px) {
+    .nav1 .esquerda {
+        gap: 40px;
+    }
+
+    .nav1 .esquerda .links {
+        gap: 30px;
+    }
+
+    .nav1 .entradas a {
+        width: 150px;
+    }
 }

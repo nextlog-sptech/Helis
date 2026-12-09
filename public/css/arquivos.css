@@ -25,38 +25,20 @@
   .area-soltar {
     display: flex;
     align-items: center;
-    gap: 22rem;
-    padding: 30rem;
-    border: 2rem dashed var(--cinza2);
-    border-radius: 18rem;
+    gap: 18rem;
+    padding: 26rem 24rem;
+    border: 1px dashed var(--cinza2);
+    border-radius: 12rem;
     cursor: pointer;
-    transition: 200ms;
 
-    &:hover,
+    /* só muda enquanto o usuário está arrastando um arquivo por cima */
     &.arrastando {
       border-color: var(--azul);
-      background-color: color-mix(in srgb, var(--azul) 5%, var(--branco));
-
-      .icone-nuvem {
-        transform: translateY(-3rem);
-      }
     }
 
-    .icone-nuvem {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 64rem;
-      height: 64rem;
-      border-radius: 18rem;
-      background-color: color-mix(in srgb, var(--azul) 12%, var(--branco));
-      transition: 200ms;
-
-      i {
-        color: var(--azul);
-        font-size: 28rem;
-      }
+    .icone-envio {
+      color: var(--azul);
+      font-size: 26rem;
     }
 
     .texto-soltar {
@@ -65,16 +47,9 @@
       gap: 6rem;
 
       strong {
-        color: var(--azulEscuro);
-        font-size: 19rem;
-        font-weight: 600;
-      }
-
-      .destaque {
         color: var(--azul);
-        font-size: 19rem;
-        text-decoration: underline;
-        text-underline-offset: 4rem;
+        font-size: 18rem;
+        font-weight: 500;
       }
 
       small {

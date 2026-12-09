@@ -39,7 +39,7 @@ const coresAnos = [corAzul, corAzulEscuro, corVerdeAgua, corAmarelo, corLaranja]
 
 let dadosFaturamento = null;
 let dadosFaixas = null;
-let dadosClientes = null;
+let dadosTipos = null;
 let todosVeiculos = null;
 // a lista de veículos aparece de 10 em 10; a paginação é feita aqui na tela, sobre o que já foi buscado
 const VEICULOS_POR_PAGINA = 10;
@@ -48,7 +48,7 @@ let paginaVeiculos = 1;
 
 let graficoFaturamento = null;
 let graficoFaixa = null;
-let graficoCliente = null;
+let graficoTipo = null;
 
 function formatarReais(valor) {
     return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -127,7 +127,7 @@ function limparErro(elemento) {
 }
 
 function carregarKpis() {
-    const ids = ['kpiReceita', 'kpiRentabilidade', 'kpiDespesas', 'kpiFretes'];
+    const ids = ['kpiReceita', 'kpiRentabilidade', 'kpiDespesas', 'kpiFretes', 'kpiTicket', 'kpiCustoKm'];
     const periodo = chavePeriodo();
 
     buscarJson(`/financas/kpis/${empresaId}?ano=${anoParaUrl()}&mes=${mesSelecionado || TODOS}`)
@@ -140,6 +140,13 @@ function carregarKpis() {
             document.getElementById('kpiRentabilidade').textContent = formatarReais(kpis.rentabilidade);
             document.getElementById('kpiDespesas').textContent = formatarReais(kpis.despesas);
             document.getElementById('kpiFretes').textContent = kpis.qtdFretes.toLocaleString('pt-BR');
+            // ticket médio do período escolhido: receita dividida pela quantidade de fretes
+            document.getElementById('kpiTicket').textContent = kpis.qtdFretes > 0
+                ? formatarReais(kpis.receitaBruta / kpis.qtdFretes)
+                : '--';
+            document.getElementById('kpiCustoKm').textContent = kpis.custoPorKm === null
+                ? '--'
+                : formatarReais(kpis.custoPorKm) + '/km';
         })
         .catch(function (erro) {
             console.error(erro);
@@ -157,7 +164,7 @@ const valoresNasBarras = {
     afterDatasetsDraw: function (chart) {
         const ctx = chart.ctx;
         ctx.save();
-        ctx.fillStyle = '#3d4452';
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--textoSuave').trim() || '#3d4452';
         ctx.font = "600 12px 'Inter', sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
@@ -311,7 +318,8 @@ function carregarFaturamentoMensal() {
         });
 }
 
-function criarRosca(idCanvas, idLegenda, nomes, valores, cores, formatarTooltip) {
+// "detalhes" é opcional: uma segunda linha, menor, embaixo de cada nome da legenda
+function criarRosca(idCanvas, idLegenda, nomes, valores, cores, formatarTooltip, detalhes) {
     const legenda = document.getElementById(idLegenda);
     legenda.innerHTML = '';
 
@@ -333,7 +341,20 @@ function criarRosca(idCanvas, idLegenda, nomes, valores, cores, formatarTooltip)
         texto.textContent = nome;
 
         item.appendChild(bolinha);
-        item.appendChild(texto);
+        if (detalhes) {
+            const textos = document.createElement('div');
+            textos.className = 'legenda-textos';
+
+            const detalhe = document.createElement('span');
+            detalhe.className = 'legenda-detalhe';
+            detalhe.textContent = detalhes[i];
+
+            textos.appendChild(texto);
+            textos.appendChild(detalhe);
+            item.appendChild(textos);
+        } else {
+            item.appendChild(texto);
+        }
         legenda.appendChild(item);
     });
 
@@ -374,22 +395,39 @@ function linhasDoPeriodo(dados) {
     });
 }
 
+// Rosca pela quantidade de fretes de cada faixa; a legenda mostra também quanto a faixa pesa na receita
 function plotarFaixas() {
     const linhas = linhasDoPeriodo(dadosFaixas);
 
     const nomes = [];
     const valores = [];
     const cores = [];
+    const detalhes = [];
+
+    let totalFretes = 0;
+    let totalReceita = 0;
+    linhas.forEach(function (linha) {
+        totalFretes += Number(linha.qtdFretes);
+        totalReceita += Number(linha.receita);
+    });
 
     faixas.forEach(function (faixa, i) {
-        const qtdFretes = linhas.reduce(function (soma, linha) {
-            return linha.faixa === faixa ? soma + Number(linha.qtdFretes) : soma;
-        }, 0);
+        let qtdFretes = 0;
+        let receita = 0;
+        linhas.forEach(function (linha) {
+            if (linha.faixa === faixa) {
+                qtdFretes += Number(linha.qtdFretes);
+                receita += Number(linha.receita);
+            }
+        });
 
         if (qtdFretes > 0) {
-            nomes.push(faixa);
+            nomes.push(faixa + ' (' + Math.round(qtdFretes / totalFretes * 100) + '% dos fretes)');
             valores.push(qtdFretes);
             cores.push(coresRosca[i]);
+            detalhes.push(qtdFretes.toLocaleString('pt-BR') + (qtdFretes === 1 ? ' frete' : ' fretes')
+                + ' · R$ ' + formatarAbreviado(receita)
+                + ' (' + (totalReceita ? Math.round(receita / totalReceita * 100) : 0) + '% da receita)');
         }
     });
 
@@ -398,28 +436,121 @@ function plotarFaixas() {
     }
     graficoFaixa = criarRosca('faixaChart', 'legendaFaixa', nomes, valores, cores, function (valor) {
         return valor.toLocaleString('pt-BR') + (valor === 1 ? ' frete' : ' fretes');
-    });
+    }, detalhes);
 }
 
-function plotarTopClientes() {
-    // soma a receita de cada cliente no período (em "Ano inteiro" o cliente aparece uma vez por mês)
-    const receitaPorCliente = {};
-    linhasDoPeriodo(dadosClientes).forEach(function (linha) {
-        receitaPorCliente[linha.nome] = (receitaPorCliente[linha.nome] || 0) + Number(linha.receita);
+// Barras deitadas, do tipo que mais rende para o que menos rende no período escolhido
+function plotarTiposVeiculo() {
+    const porTipo = {};
+    linhasDoPeriodo(dadosTipos).forEach(function (linha) {
+        if (!porTipo[linha.tipo]) {
+            porTipo[linha.tipo] = { receita: 0, qtdFretes: 0 };
+        }
+        porTipo[linha.tipo].receita += Number(linha.receita);
+        porTipo[linha.tipo].qtdFretes += Number(linha.qtdFretes);
     });
 
-    const nomes = Object.keys(receitaPorCliente).sort(function (a, b) {
-        return receitaPorCliente[b] - receitaPorCliente[a];
-    }).slice(0, 5);
-    const valores = nomes.map(function (nome) {
-        return receitaPorCliente[nome];
+    const tipos = Object.keys(porTipo).sort(function (a, b) {
+        return porTipo[b].receita - porTipo[a].receita;
     });
-    const cores = coresRosca.slice(0, nomes.length);
+    const receitas = tipos.map(function (tipo) {
+        return porTipo[tipo].receita;
+    });
+    const totalReceita = receitas.reduce(function (soma, valor) {
+        return soma + valor;
+    }, 0);
 
-    if (graficoCliente) {
-        graficoCliente.destroy();
+    if (graficoTipo) {
+        graficoTipo.destroy();
+        graficoTipo = null;
     }
-    graficoCliente = criarRosca('clienteChart', 'legendaCliente', nomes, valores, cores, formatarReais);
+
+    if (tipos.length === 0) {
+        mostrarErro(document.getElementById('tipoVeiculoChart'), 'Sem fretes neste período');
+        return;
+    }
+    limparErro(document.getElementById('tipoVeiculoChart'));
+
+    // a receita fica escrita na ponta de cada barra
+    const valoresNaPonta = {
+        id: 'valoresNaPonta',
+        afterDatasetsDraw: function (chart) {
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--textoSuave').trim() || '#3d4452';
+            ctx.font = "600 12px 'Inter', sans-serif";
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            chart.getDatasetMeta(0).data.forEach(function (barra, i) {
+                ctx.fillText('R$ ' + formatarAbreviado(receitas[i]), barra.x + 8, barra.y);
+            });
+
+            ctx.restore();
+        }
+    };
+
+    graficoTipo = new Chart(document.getElementById('tipoVeiculoChart'), {
+        type: 'bar',
+        data: {
+            labels: tipos,
+            datasets: [{
+                label: 'Receita',
+                data: receitas,
+                // cores alternadas só para separar uma barra da outra, como nos gráficos da dashboard
+                backgroundColor: receitas.map(function (valor, i) {
+                    return i % 2 === 0 ? corAzul : corLaranja;
+                }),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+                padding: { right: 84 }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (item) {
+                            const parte = totalReceita ? Math.round(item.raw / totalReceita * 100) : 0;
+                            return formatarReais(item.raw) + ' (' + parte + '% da receita)';
+                        },
+                        afterLabel: function (item) {
+                            const dados = porTipo[tipos[item.dataIndex]];
+                            return [
+                                dados.qtdFretes.toLocaleString('pt-BR') + (dados.qtdFretes === 1 ? ' frete' : ' fretes'),
+                                'Ticket médio: ' + formatarReais(dados.receita / dados.qtdFretes)
+                            ];
+                        }
+                    }
+                }
+            },
+            datasets: {
+                bar: {
+                    barPercentage: 0.7,
+                    categoryPercentage: 0.8
+                }
+            },
+            scales: {
+                x: {
+                    display: false,
+                    beginAtZero: true
+                },
+                y: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: {
+                        font: { size: 13, weight: 500 }
+                    }
+                }
+            }
+        },
+        plugins: [valoresNaPonta]
+    });
 }
 
 function filtrarPeriodo() {
@@ -431,7 +562,7 @@ function filtrarPeriodo() {
     if (ano !== anoSelecionado) {
         dadosFaturamento = null;
         dadosFaixas = null;
-        dadosClientes = null;
+        dadosTipos = null;
     }
 
     anoSelecionado = ano;
@@ -447,9 +578,9 @@ function filtrarPeriodo() {
         carregarFaturamentoMensal();
     }
 
-    if (dadosFaixas && dadosClientes) {
+    if (dadosFaixas && dadosTipos) {
         plotarFaixas();
-        plotarTopClientes();
+        plotarTiposVeiculo();
     } else {
         carregarGraficosDoAno();
     }
@@ -506,17 +637,17 @@ function carregarGraficosDoAno() {
             mostrarErro(document.getElementById('faixaChart'), erro.message);
         });
 
-    buscarJson(`/financas/receita-clientes/${empresaId}?ano=${anoParaUrl()}`)
+    buscarJson(`/financas/receita-tipo-veiculo/${empresaId}?ano=${anoParaUrl()}`)
         .then(function (dados) {
             if (ano !== anoSelecionado) return;
-            dadosClientes = dados;
-            limparErro(document.getElementById('clienteChart'));
-            plotarTopClientes();
+            dadosTipos = dados;
+            limparErro(document.getElementById('tipoVeiculoChart'));
+            plotarTiposVeiculo();
         })
         .catch(function (erro) {
             console.error(erro);
             if (ano !== anoSelecionado) return;
-            mostrarErro(document.getElementById('clienteChart'), erro.message);
+            mostrarErro(document.getElementById('tipoVeiculoChart'), erro.message);
         });
 }
 

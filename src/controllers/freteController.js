@@ -1,7 +1,6 @@
 var freteModel = require("../models/freteModel");
 
 var FRETES_POR_PAGINA = 20;
-var STATUS_PADRAO = "Concluído";
 
 function validarEmpresa(req, res) {
     var empresaId = Number(req.params.empresaId || req.query.empresaId);
@@ -36,13 +35,6 @@ function listar(req, res) {
         inicio: inicio,
         fim: fim
     };
-
-    // Todo frete vem do banco como 'Concluído'; qualquer outro status não tem resultado
-    var status = req.query.status || "";
-    if (status && status !== STATUS_PADRAO) {
-        res.status(200).json({ fretes: [], total: 0, pagina: 1, porPagina: FRETES_POR_PAGINA });
-        return;
-    }
 
     Promise.all([
         freteModel.contar(empresaId, filtros),

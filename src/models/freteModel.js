@@ -4,8 +4,6 @@ var TABELAS_FRETE = `
         FROM frete AS f
         JOIN veiculo AS v ON f.veiculoId = v.idVeiculo
         JOIN destinatario AS d ON f.destinatarioId = d.idDestinatario
-        JOIN empresa AS emp ON f.idEmpresa = emp.idEmpresa
-        JOIN endereco AS e ON emp.enderecoId = e.idEndereco
 `;
 
 // Monta o WHERE com os filtros da tela (busca e período) e os parâmetros na mesma ordem
@@ -16,12 +14,12 @@ function montarFiltros(empresaId, filtros) {
     if (filtros.busca) {
         var termo = "%" + filtros.busca + "%";
         condicoes.push(`(
-            f.idFrete LIKE ? OR f.docFiscal LIKE ? OR e.cidade LIKE ?
+            f.idFrete LIKE ? OR f.docFiscal LIKE ?
             OR CONCAT(d.cidade, ' - ', d.uf) LIKE ?
             OR CONCAT('Cliente ', d.idDestinatario) LIKE ?
             OR v.placa LIKE ?
         )`);
-        parametros.push(termo, termo, termo, termo, termo, termo);
+        parametros.push(termo, termo, termo, termo, termo);
     }
     if (filtros.inicio) {
         condicoes.push("f.dataFrete >= ?");
@@ -51,19 +49,16 @@ function listar(empresaId, filtros, limite, deslocamento) {
         SELECT
             f.idFrete AS id,
             f.docFiscal AS documento,
-            f.dataFrete AS saida,
-            DATE_ADD(f.dataFrete, INTERVAL 3 DAY) AS previsao,
+            f.dataFrete AS data,
             f.valorFrete AS valor,
             f.peso AS peso,
             f.valorMercadoria AS mercadoria,
-            e.cidade AS origem,
             CONCAT(d.cidade, ' - ', d.uf) AS destino,
             CONCAT('Cliente ', d.idDestinatario) AS destinatario,
             v.placa AS placa,
             v.marca AS marca,
             v.tipoVeiculo AS tipoVeiculo,
-            v.bau AS bau,
-            'Concluído' AS status
+            v.bau AS bau
         ${TABELAS_FRETE}
         ${filtro.where}
         ORDER BY f.dataFrete DESC, f.idFrete DESC

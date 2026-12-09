@@ -41,23 +41,8 @@ function mostrarErroCredenciais(mensagem) {
   }
 }
 
-function cnpjValido(cnpj) {
-  if (!/^\d{14}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) {
-    return false;
-  }
-
-  const calcularDigito = (base, pesos) => {
-    const soma = base.split('').reduce((total, digito, indice) => {
-      return total + Number(digito) * pesos[indice];
-    }, 0);
-    const resto = soma % 11;
-    return resto < 2 ? 0 : 11 - resto;
-  };
-
-  const primeiroDigito = calcularDigito(cnpj.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-  const segundoDigito = calcularDigito(cnpj.slice(0, 12) + primeiroDigito, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-
-  return cnpj.endsWith(`${primeiroDigito}${segundoDigito}`);
+function cpfValido(cpf) {
+  return /^\d{11}$/.test(cpf);
 }
 
 function identificadorValido(identificador) {
@@ -65,11 +50,11 @@ function identificadorValido(identificador) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identificador);
   }
 
-  if (!/^[\d./\-\s]+$/.test(identificador)) {
+  if (!/^[\d.\-\s]+$/.test(identificador)) {
     return false;
   }
 
-  return cnpjValido(identificador.replace(/\D/g, ''));
+  return cpfValido(identificador.replace(/\D/g, ''));
 }
 
 if (toggleSenha && inputSenha) {
@@ -96,9 +81,9 @@ async function realizarLogin() {
   if (!identificador || !senha || identificadorInvalido) {
     limparErrosLogin();
     if (!identificador) {
-      mostrarErroCampo(inputUsuario, 'Informe seu e-mail ou CNPJ.');
+      mostrarErroCampo(inputUsuario, 'Informe seu e-mail ou CPF.');
     } else if (identificadorInvalido) {
-      mostrarErroCampo(inputUsuario, 'Informe um e-mail válido ou um CNPJ válido.');
+      mostrarErroCampo(inputUsuario, 'Informe um e-mail válido ou um CPF com 11 dígitos.');
     }
     if (!senha) {
       mostrarErroCampo(inputSenha, 'Informe sua senha.');
@@ -136,16 +121,15 @@ async function realizarLogin() {
   }
 }
 
-// ===== Máscara de CNPJ no campo "E-mail ou CNPJ" =====
+// ===== Máscara de CPF no campo "E-mail ou CPF" =====
 // Só formata enquanto o texto tem apenas números; se aparecer letra ou "@", vira e-mail.
-let mascaraCnpjAtiva = false;
+let mascaraCpfAtiva = false;
 
-function mascaraCnpj(valor) {
-  return valor.replace(/\D/g, '').slice(0, 14)
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
+function mascaraCpf(valor) {
+  return valor.replace(/\D/g, '').slice(0, 11)
+    .replace(/^(\d{3})(\d)/, '$1.$2')
+    .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
 }
 
 function aplicarMascaraUsuario(evento) {
@@ -153,25 +137,25 @@ function aplicarMascaraUsuario(evento) {
   const pareceEmail = /[a-zA-Z@]/.test(valor);
 
   if (pareceEmail) {
-    // tira os pontos/barra/traço que a máscara tinha colocado antes de virar e-mail
-    if (mascaraCnpjAtiva) {
-      inputUsuario.value = valor.replace(/[./-]/g, '');
+    // tira os pontos e o traço que a máscara tinha colocado antes de virar e-mail
+    if (mascaraCpfAtiva) {
+      inputUsuario.value = valor.replace(/[.-]/g, '');
     }
-    mascaraCnpjAtiva = false;
+    mascaraCpfAtiva = false;
     return;
   }
 
   if (!/\d/.test(valor)) {
-    mascaraCnpjAtiva = false;
+    mascaraCpfAtiva = false;
     return;
   }
 
-  mascaraCnpjAtiva = true;
+  mascaraCpfAtiva = true;
   // ao apagar, não reformata para o backspace não travar nos caracteres da máscara
   if (evento.inputType && evento.inputType.startsWith('delete')) {
     return;
   }
-  inputUsuario.value = mascaraCnpj(valor);
+  inputUsuario.value = mascaraCpf(valor);
 }
 
 if (inputUsuario) {

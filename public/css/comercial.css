@@ -337,7 +337,33 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     font-family: 'Inter', sans-serif;
     font-size: 14rem;
     font-weight: 600;
-    color: #3d4452;
+    color: var(--textoSuave);
+}
+
+/* Legenda com segunda linha de detalhe embaixo do nome */
+.rosca-legenda.detalhada {
+    gap: 16px;
+}
+
+/* Gráfico de barras que ocupa o cartão inteiro, ao lado da rosca */
+.barras-corpo {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+    margin-top: 16px;
+}
+
+.legenda-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.legenda-detalhe {
+    font-family: 'Inter', sans-serif;
+    font-size: 12rem;
+    color: var(--cinza);
 }
 
 .bolinha {
@@ -401,7 +427,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
 
 .paginacao-info {
     font-size: 14rem;
-    color: #3d4452;
+    color: var(--textoSuave);
 }
 
 .botao-pagina {

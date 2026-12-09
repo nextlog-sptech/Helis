@@ -74,7 +74,7 @@ function criarCard(v) {
   placa.appendChild(criarElemento('span', 'veiculo-placa-numero', v.placa));
 
   const frete = criarElemento('div', 'veiculo-frete');
-  frete.appendChild(criarElemento('span', 'veiculo-rotulo', 'Frete total'));
+  frete.appendChild(criarElemento('span', 'veiculo-rotulo', 'Valor total dos fretes'));
   frete.appendChild(criarElemento('span', 'veiculo-frete-valor', formatarMoeda(v.frete)));
 
   const topo = criarElemento('div', 'veiculo-topo');

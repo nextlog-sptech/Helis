@@ -107,13 +107,13 @@ sidebar.innerHTML = `
             </div>
 `;
 
-userNav.innerHTML = `
- <button  onclick="window.location.href='config.html'" href="" class="userButton temaButton "> <i class="fa-solid   fa-gear"></i></button>
-                    <a href="" class="buttonSair" onclick="sessionStorage.clear()">Sair</a>`;
+// na página de configurações a engrenagem não aparece: ela levaria para onde o usuário já está
+const botaoConfig = paginaAtual === "config.html"
+    ? ""
+    : `<button onclick="window.location.href='config.html'" class="userButton temaButton"><i class="fa-solid fa-gear"></i></button>`;
 
-     if (paginaAtual =="config.html") {
-                        userNav.querySelector(".temaButton").classList.add("temaButtonAtivo");
-                    }
+userNav.innerHTML = `${botaoConfig}
+                    <a href="" class="buttonSair" onclick="sessionStorage.clear()">Sair</a>`;
 
 const links = sidebar.querySelectorAll(".link");
 
@@ -146,6 +146,7 @@ function setarTema(button) {
         document.documentElement.style.setProperty("--cinza", "#A0A0A0");
         document.documentElement.style.setProperty("--cinza2", "#3A3F4B");
         document.documentElement.style.setProperty("--texto", "#F5F5F5");
+        document.documentElement.style.setProperty("--textoSuave", "#C9CDD6");
     } else {
         document.documentElement.style.setProperty("--azul", "#006FCA");
         document.documentElement.style.setProperty("--azulEscuro", "#004D8D");
@@ -155,6 +156,7 @@ function setarTema(button) {
         document.documentElement.style.setProperty("--cinza", "#9C9C9C");
         document.documentElement.style.setProperty("--cinza2", "#CAD1DF");
         document.documentElement.style.setProperty("--texto", "#222222");
+        document.documentElement.style.setProperty("--textoSuave", "#3d4452");
     }
 
     if (button) {
