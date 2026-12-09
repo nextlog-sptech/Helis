@@ -102,34 +102,48 @@ function buscarFretesPorRegiao(empresaId) {
   return database.executar(instrucaoSql, [empresaId]);
 }
 
-// Indicadores do topo. Os valores saem como número; quem formata é a tela.
 async function kpis(empresaId) {
-  const resumoTicket = await database.executar(
-    `SELECT COUNT(idFrete) AS qtdFretes, AVG(valorFrete) AS media,
-            MIN(valorFrete) AS menor, MAX(valorFrete) AS maior
-     FROM frete
-     WHERE idEmpresa = ?;`,
-    [empresaId],
-  );
+  const meses = await buscarFretesPorPeriodo(empresaId, 2);
+  const ultimoMes = meses.length > 0 ? meses[meses.length - 1] : null;
+  let mesAnterior = null;
+  if (ultimoMes) {
+    const partes = ultimoMes.mes.split("-");
+    const anterior = new Date(Number(partes[0]), Number(partes[1]) - 2, 1);
+    const chave = anterior.getFullYear() + "-" + String(anterior.getMonth() + 1).padStart(2, "0");
+    const encontrado = meses.find(function (linha) {
+      return linha.mes === chave;
+    });
+    mesAnterior = { mes: chave, qtdFretes: encontrado ? Number(encontrado.qtdFretes) : 0 };
+  }
+
+  const mesTicket = ultimoMes ? ultimoMes.mes : null;
+  let resumoTicket = [{ qtdFretes: 0 }];
+  if (mesTicket) {
+    resumoTicket = await database.executar(
+      `SELECT COUNT(idFrete) AS qtdFretes, AVG(valorFrete) AS media,
+              MIN(valorFrete) AS menor, MAX(valorFrete) AS maior
+       FROM frete
+       WHERE idEmpresa = ? AND DATE_FORMAT(dataFrete, '%Y-%m') = ?;`,
+      [empresaId, mesTicket],
+    );
+  }
   const qtdFretes = Number(resumoTicket[0].qtdFretes);
 
-  // mediana: o frete do meio com os valores em ordem (ou a média dos dois do meio, se a quantidade for par)
   let mediana = null;
   if (qtdFretes > 0) {
     const doMeio = await database.executar(
       `SELECT AVG(valorFrete) AS mediana
        FROM (
            SELECT valorFrete FROM frete
-           WHERE idEmpresa = ?
+           WHERE idEmpresa = ? AND DATE_FORMAT(dataFrete, '%Y-%m') = ?
            ORDER BY valorFrete
            LIMIT ?, ?
        ) AS meio;`,
-      [empresaId, Math.floor((qtdFretes - 1) / 2), qtdFretes % 2 === 0 ? 2 : 1],
+      [empresaId, mesTicket, Math.floor((qtdFretes - 1) / 2), qtdFretes % 2 === 0 ? 2 : 1],
     );
     mediana = Number(doMeio[0].mediana);
   }
 
-  // o kmrodado não tem data, então o custo por km é sempre o de todo o histórico
   const custos = await database.executar(
     `SELECT SUM(k.kmPercorrido) AS km, SUM(k.gastoCombustivel) AS combustivel,
             SUM(k.manutencao) AS manutencao, SUM(k.custos) AS outros
@@ -143,23 +157,9 @@ async function kpis(empresaId) {
   const manutencao = Number(custos[0].manutencao) || 0;
   const outros = Number(custos[0].outros) || 0;
 
-  // último mês com frete e o mês antes dele
-  const meses = await buscarFretesPorPeriodo(empresaId, 2);
-  const ultimoMes = meses.length > 0 ? meses[meses.length - 1] : null;
-  let mesAnterior = null;
-  if (ultimoMes) {
-    const partes = ultimoMes.mes.split("-");
-    const anterior = new Date(Number(partes[0]), Number(partes[1]) - 2, 1);
-    const chave = anterior.getFullYear() + "-" + String(anterior.getMonth() + 1).padStart(2, "0");
-    // se o mês anterior não teve frete nenhum, ele não vem na consulta e conta como zero
-    const encontrado = meses.find(function (linha) {
-      return linha.mes === chave;
-    });
-    mesAnterior = { mes: chave, qtdFretes: encontrado ? Number(encontrado.qtdFretes) : 0 };
-  }
-
   return {
     ticket: {
+      mes: mesTicket,
       qtdFretes: qtdFretes,
       media: qtdFretes > 0 ? Number(resumoTicket[0].media) : null,
       mediana: mediana,
