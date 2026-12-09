@@ -7,7 +7,7 @@
   <link rel="shortcut icon" href="assets/icon/icon.png" type="image/x-icon">
   <title>NextLog | Arquivos</title>
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/arquivos.css">
+  <link rel="stylesheet" href="css/arquivos.css?v=2">
 </head>
 <!-- Os arquivos vão pro S3 pelo serviço Python (python/app.py). O Node só faz a ponte em /api/arquivos -->
 
@@ -24,14 +24,16 @@
 
       <div class="conteudo conteudo-arquivos">
 
+        <p class="secao-nota">Envie e consulte os documentos da empresa.</p>
+
         <!-- Área de envio -->
         <section class="card-envio">
           <label class="area-soltar" id="area_soltar" for="ipt_arquivos">
             <input type="file" id="ipt_arquivos" multiple hidden>
-            <div class="icone-nuvem"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <i class="fa-solid fa-arrow-up-from-bracket icone-envio"></i>
             <div class="texto-soltar">
-              <strong>Arraste os arquivos aqui ou <span class="destaque">clique para escolher</span></strong>
-              <small>Notas fiscais, comprovantes, documentos de veículo... Até 20 MB por arquivo.</small>
+              <strong>Arraste os arquivos para cá ou clique para escolher</strong>
+              <small>Notas fiscais, comprovantes e documentos de veículo. Até 20 MB por arquivo.</small>
             </div>
           </label>
 

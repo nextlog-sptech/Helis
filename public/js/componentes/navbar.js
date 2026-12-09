@@ -15,9 +15,6 @@ navbar.innerHTML =`
     </div>
   
 `
-if(window.scrollY ==100){
-    alert(5)
-}
 function abrirNav(){
     if(loginsCadastroNav.style.display=="flex"){
         loginsCadastroNav.style.display="none"
@@ -26,18 +23,20 @@ function abrirNav(){
         loginsCadastroNav.style.display="flex"
     }
 }
-window.addEventListener('scroll', () => {
-        if(window.scrollY >=100 || window.innerWidth<600){
+function atualizarFundoNav() {
+    if (window.scrollY >= 100 || window.innerWidth <= 800) {
         navbar.style.backgroundColor = "#fff"
         navbar.style.boxShadow = "0 2px 10px rgba(0, 0, 0, 0.08)"
-        
-    }else{
+    } else {
         navbar.style.backgroundColor = "transparent"
         navbar.style.boxShadow = "none"
-      
-
     }
-});
+}
+
+// roda ao abrir também: em tela pequena a barra já começa branca, sem esperar a primeira rolagem
+atualizarFundoNav();
+window.addEventListener('scroll', atualizarFundoNav);
+window.addEventListener('resize', atualizarFundoNav);
 
 // Carrega o componente flutuante do BobIA nas telas públicas com navbar
 if (!document.getElementById("script-bobia-component")) {

@@ -7,6 +7,7 @@
 .filtros-corpo { justify-content: space-between; }
 .campo { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 160px; }
 .busca { margin-bottom: 20px; }
+.secao-nota { margin-bottom: 20px; }
 input, select { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--cinza2); border-radius: 6px; background: var(--fundo); color: var(--texto); font: inherit; }
 button { cursor: pointer; font: inherit; padding: 11px 18px; border-radius: 6px; border: 1px solid var(--azul); }
 .btn-filtrar { background: var(--azul); color: white; }

@@ -480,7 +480,7 @@ Não é necessário copiar as variaveis aqui ,apenas use o var(--variavel);
     font-family: 'Inter', sans-serif;
     font-size: 14rem;
     font-weight: 600;
-    color: #3d4452;
+    color: var(--textoSuave);
 }
 
 /* nome com o percentual e, embaixo, a quantidade */

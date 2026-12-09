@@ -33,11 +33,15 @@ function buscarKpis(empresaId, ano, mes) {
             (SELECT ${SOMA_GASTOS}
                 FROM kmrodado AS k
                 JOIN veiculo AS v ON v.idVeiculo = k.idVeiculo
-                WHERE v.empresaId = ?) AS despesas;
+                WHERE v.empresaId = ?) AS despesas,
+            (SELECT COALESCE(SUM(k.kmPercorrido), 0)
+                FROM kmrodado AS k
+                JOIN veiculo AS v ON v.idVeiculo = k.idVeiculo
+                WHERE v.empresaId = ?) AS km;
     `;
     var parametros = parametrosDoPeriodo(empresaId, ano, mes)
         .concat(parametrosDoPeriodo(empresaId, ano, mes))
-        .concat([empresaId, empresaId]);
+        .concat([empresaId, empresaId, empresaId]);
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql, parametros);
@@ -79,7 +83,8 @@ function buscarFretesPorFaixa(empresaId, ano) {
                 WHEN valorFrete <= 4000 THEN '3-4 mil'
                 ELSE 'Acima de 4 mil'
             END AS faixa,
-            COUNT(idFrete) AS qtdFretes
+            COUNT(idFrete) AS qtdFretes,
+            COALESCE(SUM(valorFrete), 0) AS receita
         FROM frete
         WHERE idEmpresa = ?
           AND valorFrete IS NOT NULL
@@ -91,17 +96,19 @@ function buscarFretesPorFaixa(empresaId, ano) {
     return database.executar(instrucaoSql, parametrosComAno(empresaId, ano));
 }
 
-function buscarReceitaPorCliente(empresaId, ano) {
+// Vem separado por mês para a tela somar só o mês escolhido ou o ano inteiro
+function buscarReceitaPorTipoVeiculo(empresaId, ano) {
     var instrucaoSql = `
         SELECT MONTH(f.dataFrete) AS mes,
-               CONCAT('Cliente ', d.idDestinatario, ' - ', d.cidade, '/', d.uf) AS nome,
-               COALESCE(SUM(f.valorFrete), 0) AS receita
+               v.tipoVeiculo AS tipo,
+               COALESCE(SUM(f.valorFrete), 0) AS receita,
+               COUNT(f.idFrete) AS qtdFretes
         FROM frete AS f
-        JOIN destinatario AS d ON d.idDestinatario = f.destinatarioId
+        JOIN veiculo AS v ON v.idVeiculo = f.veiculoId
         WHERE f.idEmpresa = ?
           ${filtroAno("f.dataFrete", ano)}
-        GROUP BY mes, d.idDestinatario, d.cidade, d.uf
-        ORDER BY mes, receita DESC;
+        GROUP BY mes, v.tipoVeiculo
+        ORDER BY mes;
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql, parametrosComAno(empresaId, ano));
@@ -125,6 +132,6 @@ module.exports = {
     buscarAnos,
     buscarFaturamentoMensal,
     buscarFretesPorFaixa,
-    buscarReceitaPorCliente,
+    buscarReceitaPorTipoVeiculo,
     buscarGastoPorVeiculo
 };

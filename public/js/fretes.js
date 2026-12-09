@@ -17,6 +17,11 @@ function dataFormatada(data) {
     return data;
 }
 
+function pesoFormatado(peso) {
+    if (peso === null || peso === undefined || peso === '') return 'Não informado';
+    return Number(peso).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg';
+}
+
 function dinheiro(valor) {
     var num = Number(valor) || 0;
     return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -28,16 +33,14 @@ function renderizarTabela() {
 
     for (var i = 0; i < fretes.length; i++) {
         var frete = fretes[i];
-        var responsavelOuDestino = frete.destinatario || frete.responsavel || '-';
-        var veiculoInfo = frete.placa ? `${frete.placa} (${frete.marca || ''})` : '';
-
         linhas.push(`<tr>
             <td>#${frete.id}<small>NF ${frete.documento || '-'}</small></td>
-            <td>${frete.origem || '-'}<small>→ ${frete.destino || '-'}</small></td>
-            <td>${responsavelOuDestino}<small>${veiculoInfo}</small></td>
+            <td>${frete.destino || '-'}<small>${frete.destinatario || ''}</small></td>
+            <td>${frete.placa || '-'}<small>${frete.marca || ''}</small></td>
+            <td>${dataFormatada(frete.data)}</td>
+            <td>${pesoFormatado(frete.peso)}</td>
+            <td>${dinheiro(frete.mercadoria)}</td>
             <td>${dinheiro(frete.valor)}</td>
-            <td>${dataFormatada(frete.previsao || frete.saida)}</td>
-            <td>${frete.status || 'Concluído'}</td>
             <td><button class="btn-limpar" onclick="mostrarDetalhes(${i}, this)">Detalhes</button></td>
         </tr>`);
     }
@@ -56,7 +59,6 @@ function renderizarTabela() {
 
 function carregarFretes(pagina) {
     var busca = document.getElementById('busca').value.trim();
-    var status = document.getElementById('status').value;
     var inicio = document.getElementById('inicio').value;
     var fim = document.getElementById('fim').value;
     document.getElementById('erro').textContent = '';
@@ -74,7 +76,6 @@ function carregarFretes(pagina) {
 
     var parametros = new URLSearchParams({ pagina: pagina || 1 });
     if (busca) parametros.set('busca', busca);
-    if (status) parametros.set('status', status);
     if (inicio) parametros.set('inicio', inicio);
     if (fim) parametros.set('fim', fim);
 
@@ -118,19 +119,18 @@ function limparFiltros() {
 function mostrarDetalhes(indice, botao) {
     botaoDetalhes = botao;
     var frete = fretes[indice];
-    var pesoTxt = frete.peso ? Number(frete.peso).toLocaleString('pt-BR') + ' kg' : 'Não informado';
-    var responsavel = frete.destinatario || frete.responsavel || '-';
     var veiculoDesc = frete.placa ? `${frete.placa} - ${frete.marca || ''} (${frete.tipoVeiculo || ''} / ${frete.bau || ''})` : '-';
 
     document.getElementById('informacoes').innerHTML = `
-        <p><strong>Frete #${frete.id} — ${frete.status || 'Concluído'}</strong></p>
+        <p><strong>Frete #${frete.id}</strong></p>
         <p>Documento fiscal: ${frete.documento || '-'}</p>
-        <p>Origem: ${frete.origem || '-'} | Destino: ${frete.destino || '-'}</p>
-        <p>Destinatário: ${responsavel}</p>
+        <p>Data: ${dataFormatada(frete.data)}</p>
+        <p>Destino: ${frete.destino || '-'}</p>
+        <p>Destinatário: ${frete.destinatario || '-'}</p>
         <p>Veículo: ${veiculoDesc}</p>
-        <p>Valor do frete: ${dinheiro(frete.valor)} | Peso: ${pesoTxt}</p>
+        <p>Peso: ${pesoFormatado(frete.peso)}</p>
         <p>Valor da mercadoria: ${dinheiro(frete.mercadoria)}</p>
-        <p>Saída: ${dataFormatada(frete.saida)} | Previsão: ${dataFormatada(frete.previsao || frete.saida)}</p>
+        <p>Valor do frete: ${dinheiro(frete.valor)}</p>
     `;
     document.getElementById('detalhes').hidden = false;
     document.getElementById('detalhes').focus();

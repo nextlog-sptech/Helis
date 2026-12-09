@@ -66,12 +66,15 @@ function buscarKpis(req, res) {
     responder(res, financasModel.buscarKpis(empresaId, ano, mes).then(function (resultado) {
         var kpis = resultado[0];
         var despesas = Number(kpis.despesas);
+        var km = Number(kpis.km);
 
         // despesas não têm data, então a rentabilidade continua sendo a do período todo
         return {
             receitaBruta: Number(kpis.receitaBruta),
             despesas: despesas,
             rentabilidade: Number(kpis.receitaTotal) - despesas,
+            // sem quilômetro registrado não existe custo por km
+            custoPorKm: km > 0 ? despesas / km : null,
             qtdFretes: Number(kpis.qtdFretes)
         };
     }));
@@ -108,14 +111,14 @@ function buscarFretesPorFaixa(req, res) {
     responder(res, financasModel.buscarFretesPorFaixa(empresaId, ano));
 }
 
-function buscarReceitaPorCliente(req, res) {
+function buscarReceitaPorTipoVeiculo(req, res) {
     var empresaId = validarEmpresa(req, res);
     if (empresaId == null) return;
 
     var ano = lerAno(req, res);
     if (ano === undefined) return;
 
-    responder(res, financasModel.buscarReceitaPorCliente(empresaId, ano));
+    responder(res, financasModel.buscarReceitaPorTipoVeiculo(empresaId, ano));
 }
 
 function buscarGastoPorVeiculo(req, res) {
@@ -130,6 +133,6 @@ module.exports = {
     buscarAnos,
     buscarFaturamentoMensal,
     buscarFretesPorFaixa,
-    buscarReceitaPorCliente,
+    buscarReceitaPorTipoVeiculo,
     buscarGastoPorVeiculo
 };

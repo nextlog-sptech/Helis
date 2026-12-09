@@ -19,8 +19,8 @@ router.get("/faixa-valor/:empresaId", function (req, res) {
     financasController.buscarFretesPorFaixa(req, res);
 });
 
-router.get("/receita-clientes/:empresaId", function (req, res) {
-    financasController.buscarReceitaPorCliente(req, res);
+router.get("/receita-tipo-veiculo/:empresaId", function (req, res) {
+    financasController.buscarReceitaPorTipoVeiculo(req, res);
 });
 
 router.get("/gasto-veiculos/:empresaId", function (req, res) {

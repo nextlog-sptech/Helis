@@ -331,7 +331,3 @@ async function excluirEmpresa() {
 }
 
 iniciar();
-
-document.querySelector(".temaButton").addEventListener("click", function () {
-    document.getElementById("toggleTema").checked = localStorage.TEMA === "escuro";
-});

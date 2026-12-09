@@ -14,7 +14,7 @@ async function login(req, res) {
   const senha = String(req.body?.senha || '');
 
   if (!identificadorRecebido || !senha) {
-    return res.status(400).json({ mensagem: 'Informe o e-mail ou CNPJ e a senha.' });
+    return res.status(400).json({ mensagem: 'Informe o e-mail ou CPF e a senha.' });
   }
 
   const identificador = identificadorRecebido.includes('@')
@@ -25,7 +25,7 @@ async function login(req, res) {
     const usuario = await loginModel.buscarPorIdentificador(identificador);
 
     if (!usuario) {
-      return res.status(401).json({ mensagem: 'E-mail/CNPJ ou senha inválidos.' });
+      return res.status(401).json({ mensagem: 'E-mail/CPF ou senha inválidos.' });
     }
 
     const senhaJaTemHash = /^\$2[aby]\$\d{2}\$/.test(usuario.senha || '');
@@ -34,7 +34,7 @@ async function login(req, res) {
       : compararTextoLegado(senha, String(usuario.senha || ''));
 
     if (!senhaValida) {
-      return res.status(401).json({ mensagem: 'E-mail/CNPJ ou senha inválidos.' });
+      return res.status(401).json({ mensagem: 'E-mail/CPF ou senha inválidos.' });
     }
 
     // Converte credenciais legadas em hash no primeiro login bem-sucedido.
