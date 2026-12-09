@@ -11,22 +11,16 @@ Chart.defaults.color = '#7b8194';
 
 const empresaId = sessionStorage.EMPRESA_ID;
 const anoAtual = new Date().getFullYear();
-// valor das opções "Todos os anos" e "Ano inteiro" dos filtros
 const TODOS = 'todos';
-// ano escolhido no filtro; começa no ano mais recente que tem frete. null = "Todos os anos"
 let anoSelecionado = anoAtual;
-// mês escolhido no filtro (1 a 12). null = "Ano inteiro"
 let mesSelecionado = null;
-// anos em que a empresa tem frete, do mais antigo para o mais recente
 let anosComFrete = [anoAtual];
-// ano em que a página abre (o mais recente com frete); é para onde o "Limpar filtros" volta
 let anoInicial = anoAtual;
 
 function anoParaUrl() {
     return anoSelecionado || TODOS;
 }
 
-// identifica o período pedido, para descartar resposta que chega depois de o filtro mudar
 function chavePeriodo() {
     return anoParaUrl() + '/' + (mesSelecionado || TODOS);
 }
@@ -34,14 +28,12 @@ function chavePeriodo() {
 const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const faixas = ['Até 1 mil', '1-2 mil', '2-3 mil', '3-4 mil', 'Acima de 4 mil'];
 const coresRosca = [corLaranja, corAmarelo, corAzulEscuro, corVerdeAgua, corAzul];
-// no gráfico de faturamento cada ano tem uma cor; o mais recente fica com o azul principal
 const coresAnos = [corAzul, corAzulEscuro, corVerdeAgua, corAmarelo, corLaranja];
 
 let dadosFaturamento = null;
 let dadosFaixas = null;
 let dadosClientes = null;
 let todosVeiculos = null;
-// a lista de veículos aparece de 10 em 10; a paginação é feita aqui na tela, sobre o que já foi buscado
 const VEICULOS_POR_PAGINA = 10;
 let veiculosFiltrados = [];
 let paginaVeiculos = 1;
@@ -64,7 +56,6 @@ function formatarAbreviado(valor) {
     return valor.toLocaleString('pt-BR');
 }
 
-// "#006FCA" vira a mesma cor mais clara, usada nas barras dos meses que não estão no filtro
 function corApagada(hex) {
     const valor = parseInt(hex.replace('#', ''), 16);
     return 'rgba(' + (valor >> 16) + ', ' + ((valor >> 8) & 255) + ', ' + (valor & 255) + ', 0.3)';
@@ -81,9 +72,7 @@ function textoPeriodo() {
     return anoSelecionado ? mes + ' de ' + anoSelecionado : mes + ', todos os anos';
 }
 
-// Escreve ao lado de cada título o período que aquele número ou gráfico está mostrando
 function atualizarRotulosPeriodo() {
-    // os de custos não têm data-periodo: ficam fixos em "Todo o período"
     document.querySelectorAll('.periodo[data-periodo]').forEach(function (rotulo) {
         rotulo.textContent = rotulo.dataset.periodo === 'ano' ? textoAno() : textoPeriodo();
     });
@@ -116,7 +105,6 @@ function mostrarErro(elemento, mensagem) {
     elemento.style.display = 'none';
 }
 
-// Desfaz o mostrarErro: tira o aviso e volta a exibir o gráfico
 function limparErro(elemento) {
     const aviso = elemento.parentElement.querySelector('.mensagem-erro');
 
@@ -162,8 +150,6 @@ const valoresNasBarras = {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
 
-        // com mais de um ano as barras ficam estreitas: se algum valor não couber em cima
-        // da própria barra, nenhum é escrito (o valor continua aparecendo ao passar o mouse)
         const cabem = chart.data.datasets.every(function (dataset, indice) {
             return chart.getDatasetMeta(indice).data.every(function (barra, i) {
                 return ctx.measureText(formatarAbreviado(dataset.data[i])).width <= barra.width + 6;
@@ -185,7 +171,6 @@ const valoresNasBarras = {
     }
 };
 
-// Legenda de anos do faturamento, no mesmo formato das legendas dos gráficos de rosca
 function montarLegendaAnos(anos, cores) {
     const legenda = document.getElementById('legendaFaturamento');
     legenda.innerHTML = '';
@@ -208,9 +193,6 @@ function montarLegendaAnos(anos, cores) {
         legenda.appendChild(item);
     });
 }
-
-// Um ano: uma barra por mês. "Todos os anos": uma barra de cada ano, lado a lado, em cada mês.
-// O mês escolhido no filtro fica na cor cheia e os outros, apagados.
 function plotarFaturamentoMensal() {
     const anos = anoSelecionado ? [anoSelecionado] : anosComFrete;
     // no ano corrente mostra só até o mês atual; em anos anteriores, os 12 meses
@@ -365,7 +347,6 @@ function criarRosca(idCanvas, idLegenda, nomes, valores, cores, formatarTooltip)
     });
 }
 
-// Linhas do mês escolhido; em "Ano inteiro", todas as linhas do ano
 function linhasDoPeriodo(dados) {
     if (!mesSelecionado) return dados;
 
@@ -427,7 +408,6 @@ function filtrarPeriodo() {
     const valorMes = document.getElementById('selectMes').value;
     const ano = valorAno === TODOS ? null : Number(valorAno);
 
-    // trocou o ano: os dados que estão guardados são de outro ano e não servem mais
     if (ano !== anoSelecionado) {
         dadosFaturamento = null;
         dadosFaixas = null;
@@ -440,7 +420,6 @@ function filtrarPeriodo() {
     atualizarRotulosPeriodo();
     carregarKpis();
 
-    // os gráficos já têm o ano inteiro guardado; só busca de novo se faltar alguma coisa
     if (dadosFaturamento) {
         plotarFaturamentoMensal();
     } else {
@@ -455,7 +434,6 @@ function filtrarPeriodo() {
     }
 }
 
-// Volta o período para como a página abre: ano mais recente, ano inteiro
 function limparFiltrosPeriodo(evento) {
     evento.preventDefault();
     document.getElementById('selectAno').value = anoInicial;
@@ -463,7 +441,6 @@ function limparFiltrosPeriodo(evento) {
     filtrarPeriodo();
 }
 
-// Preenche o filtro só com os anos em que a empresa tem frete
 function carregarAnos() {
     const select = document.getElementById('selectAno');
 
@@ -593,7 +570,6 @@ function criarCardVeiculo(veiculo) {
     return card;
 }
 
-// "sal-2971", "SAL 2971" e "sal2971" passam a ser a mesma coisa na busca
 function normalizarPlaca(texto) {
     return String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
@@ -605,7 +581,6 @@ function filtrarVeiculos() {
     const marca = document.getElementById('selectMarca').value;
     const modelo = document.getElementById('selectModelo').value;
 
-    // a placa pode ser digitada só em parte; os três filtros valem juntos
     veiculosFiltrados = todosVeiculos.filter(function (veiculo) {
         return (!placa || normalizarPlaca(veiculo.placa).includes(placa))
             && (!marca || veiculo.marca === marca)
@@ -616,14 +591,12 @@ function filtrarVeiculos() {
     mostrarPaginaVeiculos();
 }
 
-// Desenha só os veículos da página atual e ajusta os botões da paginação
 function mostrarPaginaVeiculos() {
     const lista = document.getElementById('listaVeiculos');
     const paginacao = document.getElementById('paginacaoVeiculos');
     const totalPaginas = Math.max(1, Math.ceil(veiculosFiltrados.length / VEICULOS_POR_PAGINA));
 
     lista.innerHTML = '';
-    // com uma página só não há para onde ir, então a paginação nem aparece
     paginacao.hidden = totalPaginas === 1;
 
     if (veiculosFiltrados.length === 0) {
@@ -651,7 +624,6 @@ function mudarPaginaVeiculos(passo) {
 
     paginaVeiculos = novaPagina;
     mostrarPaginaVeiculos();
-    // volta para o começo da lista, senão a pessoa fica olhando o fim da página nova
     document.getElementById('listaVeiculos').closest('.secao').scrollIntoView({ behavior: 'smooth' });
 }
 

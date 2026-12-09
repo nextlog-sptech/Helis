@@ -10,15 +10,17 @@ import sptech.school.tabelas.Cliente;
 import sptech.school.tabelas.Frete;
 import sptech.school.tabelas.KmRodado;
 import sptech.school.tabelas.Veiculo;
-import java.io.File;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class Ler{
     private static final org.apache.commons.logging.Log log = LogFactory.getLog(Ler.class);
@@ -26,12 +28,14 @@ public class Ler{
 
 
     public void lerArquivo() {
+        String bucket = "pi-20262";
         try {
             Service service = new Service(idEmp);
             service.inicio();
             Long inicio = System.nanoTime();
-            File arquivo = new File("base.xlsx");
-            try (Workbook workbook = new XSSFWorkbook(arquivo)) {
+            try (S3Client s3 = S3Client.builder().region(Region.US_EAST_1).build();
+                 InputStream arquivo = s3.getObject(GetObjectRequest.builder().bucket(bucket).key("base.xlsx").build());
+                 Workbook workbook = new XSSFWorkbook(arquivo)) {
                 System.out.printf("Iniciando leitura do arquivo %s%n", "teste");
                 List<Veiculo> veiculos =montarVeiculos(workbook.getSheetAt(0));
                 List<Cliente> clientes =montarClientes(workbook.getSheetAt(1));
@@ -128,9 +132,10 @@ public class Ler{
         System.out.println("lendo fretes");
 
         List<Frete> lista = new ArrayList<>();
-        Path arquivo = Paths.get("freteSaves.json");
-        try {
-            int ultimaLinha = Integer.parseInt(Files.readString(arquivo).replaceAll("[^0-9]", ""));
+        String bucket = "nome-do-bucket";
+        try (S3Client s3 = S3Client.builder().region(Region.US_EAST_1).build()) {
+            String json = s3.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key("freteSaves.json").build()).asUtf8String();
+            int ultimaLinha = Integer.parseInt(json.replaceAll("[^0-9]", ""));
             int fim = Math.min(ultimaLinha + 10000, planilha.getLastRowNum());
 
             for (int i = ultimaLinha + 1; i <= fim; i++) {
@@ -158,7 +163,8 @@ public class Ler{
                 ultimaLinha = i;
             }
 
-            Files.writeString(arquivo, "{\"lastLine\":" + ultimaLinha + "}");
+            s3.putObject(PutObjectRequest.builder().bucket(bucket).key("freteSaves.json").build(),
+                    RequestBody.fromString("{\"lastLine\":" + ultimaLinha + "}"));
         } catch (Exception e) {
             System.out.println("Erro ao ler fretes: " + e);
             lista.clear();
