@@ -568,6 +568,7 @@ function mostrarTicket(ticket) {
         return;
     }
 
+    document.getElementById('kpiTicketPeriodo').textContent = formatarMes(ticket.mes);
     valor.textContent = formatarReais(ticket.media);
     mostrarDetalhes('kpiTicketDetalhes', [
         ['Maior', formatarReais(ticket.maior)],
